@@ -1,0 +1,9 @@
+{
+  "appId": "com.visionboard2027.app",
+  "appName": "Vision Board 2027",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

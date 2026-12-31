@@ -1,0 +1,8 @@
+{
+  "name": "Vision Board 2027",
+  "short_name": "Vision 2027",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf6f2",
+  "theme_color": "#6b1d35"
+}
