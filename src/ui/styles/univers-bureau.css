@@ -1,0 +1,1103 @@
+/* =========================================================
+   UNIVERS BUREAU — STYLE NOTION (data-univers="bureau")
+   Espace de travail calme, lisible, minimaliste
+   ========================================================= */
+
+[data-univers="bureau"] {
+    --bg-page: #fafafa;
+    --bg-surface: #ffffff;
+    --bg-surface-alt: #f4f4f2;
+    --bg-sidebar: #f7f6f3;
+    
+    --text-primary: #2d2d2a;
+    --text-secondary: #6e6e68;
+    --text-tertiary: #9b9b94;
+    
+    --border-subtle: #eae8e3;
+    --border-strong: #d3d1cb;
+    
+    --accent-primary: #2468d6;
+    --accent-primary-hover: #1b52aa;
+    --accent-subtle: #ebf2fc;
+    --accent-text: #ffffff;
+    
+    --font-heading: var(--font-sans);
+    --card-radius: 6px;
+    --btn-radius: 5px;
+    --input-radius: 5px;
+    
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Mode sombre de l'univers Bureau */
+[data-univers="bureau"][data-theme="dark"],
+[data-theme="dark"] [data-univers="bureau"],
+body.theme-dark[data-univers="bureau"],
+body.theme-dark [data-univers="bureau"],
+.theme-dark [data-univers="bureau"],
+[data-univers="bureau"].theme-dark {
+    --bg-page: #191919;
+    --bg-surface: #202020;
+    --bg-surface-alt: #282828;
+    --bg-sidebar: #171717;
+    
+    --text-primary: #f0f0ed;
+    --text-secondary: #a0a099;
+    --text-tertiary: #6b6b64;
+    
+    --border-subtle: #2d2d2b;
+    --border-strong: #3f3f3c;
+    
+    --accent-primary: #3b82f6;
+    --accent-primary-hover: #60a5fa;
+    --accent-subtle: #1e293b;
+    --accent-text: #ffffff;
+    
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 20px rgba(0, 0, 0, 0.6);
+}
+
+/* --- Composants Spécifiques Bureau (Notion Style) --- */
+.bureau-topbar-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-6);
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.bureau-date-display {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: var(--space-1);
+}
+
+.bureau-greeting-title {
+    margin: 0;
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.bureau-clock-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 8px 14px;
+    border-radius: 9999px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.bureau-profile-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--accent-primary);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.bureau-profile-btn:hover {
+    transform: scale(1.05);
+    border-color: var(--accent-primary);
+}
+
+.bureau-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+@media (max-width: 1024px) {
+    .bureau-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .bureau-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bureau-grid-span-2 {
+    grid-column: span 2;
+}
+
+.bureau-grid-span-3 {
+    grid-column: span 3;
+}
+
+@media (max-width: 1024px) {
+    .bureau-grid-span-3 {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 768px) {
+    .bureau-grid-span-2,
+    .bureau-grid-span-3 {
+        grid-column: span 1;
+    }
+}
+
+.bureau-session-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--card-radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+    min-height: 180px;
+}
+
+.bureau-eyebrow {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    display: block;
+    margin-bottom: var(--space-1);
+}
+
+.bureau-card-title {
+    margin: 0 0 16px 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.bureau-shortcut-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+@media (max-width: 600px) {
+    .bureau-shortcut-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.bureau-shortcut-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 10px;
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--card-radius);
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.bureau-shortcut-item:hover {
+    background: var(--bg-surface);
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.bureau-stat-pair {
+    display: flex;
+    gap: 12px;
+}
+
+.bureau-stat-box {
+    flex: 1;
+    padding: 16px;
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--card-radius);
+    text-align: center;
+}
+
+.bureau-stat-num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent-primary);
+    line-height: 1.1;
+    margin-bottom: 4px;
+}
+
+.bureau-stat-num-success {
+    color: #166534;
+}
+
+.bureau-stat-label {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.bureau-coach-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--card-radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.bureau-coach-bubble {
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--card-radius);
+    padding: 14px 16px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+}
+
+.bureau-coach-input-group {
+    display: flex;
+    gap: 8px;
+}
+
+.bureau-xp-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 14px;
+    border-radius: var(--card-radius);
+    margin-top: auto;
+}
+
+.bureau-progress-bar {
+    height: 6px;
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9999px;
+    overflow: hidden;
+    margin-top: 6px;
+}
+
+.bureau-progress-fill {
+    height: 100%;
+    background: var(--accent-primary);
+    border-radius: 9999px;
+    transition: width 0.3s ease;
+}
+
+.bureau-xp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+.bureau-xp-count {
+    color: var(--text-secondary);
+}
+
+.bureau-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.bureau-session-title {
+    margin: 4px 0 8px 0;
+    font-size: var(--text-lg);
+    font-weight: 700;
+}
+
+.bureau-session-time {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.bureau-session-btn-wrap {
+    margin-top: 16px;
+}
+
+.bureau-btn-full {
+    width: 100%;
+}
+
+.bureau-session-empty-title {
+    margin: 4px 0 0 0;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.bureau-event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.bureau-event-item {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.bureau-event-time {
+    min-width: 44px;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+}
+
+.bureau-event-details {
+    border-left: 2px solid var(--accent-primary);
+    padding-left: 10px;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+}
+
+.bureau-card-title-icon {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bureau-card-title-icon i {
+    color: var(--accent-primary);
+}
+
+.bureau-stat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bureau-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--bg-surface-alt);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-subtle);
+}
+
+.bureau-stat-row-label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+}
+
+.bureau-stat-row-val {
+    font-size: var(--text-sm);
+}
+
+.bureau-shortcut-icon {
+    font-size: 22px;
+}
+
+.bureau-shortcut-icon.youtube {
+    color: #c53030;
+}
+
+.bureau-shortcut-icon.chrome {
+    color: var(--accent-primary);
+}
+
+.bureau-shortcut-icon.spotify {
+    color: #166534;
+}
+
+.bureau-shortcut-label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+.bureau-lang-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.bureau-lang-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bureau-lang-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid var(--accent-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: var(--text-xs);
+}
+
+.bureau-lang-title {
+    display: block;
+    font-size: var(--text-sm);
+}
+
+.bureau-lang-sub {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+}
+
+.bureau-life-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.bureau-life-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font-size: var(--text-sm);
+}
+
+.bureau-life-label {
+    font-weight: 600;
+}
+
+.bureau-life-label i {
+    color: var(--accent-primary);
+}
+
+.bureau-life-val {
+    color: var(--text-primary);
+}
+
+.bureau-coach-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.bureau-coach-header .card-title {
+    margin: 0;
+}
+
+.bureau-coach-header .card-title i {
+    color: var(--accent-primary);
+}
+
+.bureau-btn-send {
+    min-width: 44px;
+    color: #ffffff;
+}
+
+.bureau-btn-send:hover {
+    color: #ffffff;
+}
+
+/* Rappels du coach */
+.bureau-coach-reminders-card {
+    cursor: pointer;
+}
+
+.bureau-coach-reminders-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.bureau-coach-chat-badge {
+    font-size: 11px;
+}
+
+.bureau-coach-reminder-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+    line-height: 1.4;
+    color: var(--text-primary);
+}
+
+/* Modale Sauvegarde & Restauration */
+.bureau-backup-modal-window {
+    max-width: 500px;
+}
+
+.bureau-backup-modal-body {
+    padding: 20px;
+}
+
+.bureau-backup-modal-text {
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.bureau-backup-actions-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.bureau-btn-export {
+    justify-content: center;
+    padding: 12px;
+    font-weight: 600;
+}
+
+.bureau-backup-divider {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+}
+
+.bureau-btn-import-label {
+    justify-content: center;
+    padding: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* =========================================================
+   BANDEAU DU PROGRAMME INTENSIF (18 NOV - 25 DÉC 2026)
+   ========================================================= */
+.bureau-program-banner {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--card-radius);
+    padding: 24px;
+    box-shadow: none;
+    margin-bottom: 8px;
+}
+
+.bureau-program-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.bureau-program-title-wrap {
+    flex: 1;
+    min-width: 280px;
+}
+
+.bureau-program-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    background: var(--bg-surface-alt);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+body.theme-dark .bureau-program-badge,
+[data-theme="dark"] .bureau-program-badge {
+    background: var(--accent-subtle);
+    color: var(--accent-primary);
+}
+
+.bureau-program-title {
+    margin: 0 0 6px 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+}
+
+.bureau-program-meta {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    display: block;
+    line-height: 1.4;
+}
+
+.bureau-program-action-wrap {
+    display: flex;
+    align-items: center;
+}
+
+.bureau-btn-plan-prog {
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 10px 18px;
+    border-radius: var(--btn-radius);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+    border: none;
+}
+
+.bureau-btn-plan-prog:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+}
+
+.bureau-program-progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--border-subtle);
+    border-radius: 9999px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.bureau-program-progress-fill {
+    height: 100%;
+    background: var(--text-primary);
+    border-radius: 9999px;
+    transition: width 0.3s ease;
+}
+
+.bureau-program-axes-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+@media (max-width: 1200px) {
+    .bureau-program-axes-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .bureau-program-axes-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bureau-program-axis-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--card-radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bureau-program-axis-card:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.bureau-program-axis-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.bureau-program-axis-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.bureau-program-axis-count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--bg-surface-alt);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+}
+
+.bureau-program-axis-name {
+    margin: 0 0 4px 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+
+.bureau-program-axis-desc {
+    margin: 0 0 12px 0;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+    flex: 1;
+}
+
+.bureau-program-axis-btn {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--accent-primary);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: var(--btn-radius);
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+    width: 100%;
+}
+
+.bureau-program-axis-btn:hover {
+    background: var(--accent-subtle);
+    border-color: var(--accent-primary);
+}
+
+/* =========================================================
+   DISPOSITION ÉPURÉE DU BUREAU : 2 COLONNES + VERTICAL + RACCOURCIS EN BAS
+   ========================================================= */
+.bureau-two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+}
+
+@media (max-width: 1024px) {
+    .bureau-two-cols {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bureau-program-vertical {
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.bureau-program-axes-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.bureau-program-axis-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+}
+
+.bureau-program-axis-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.bureau-program-axis-row .bureau-program-axis-top {
+    margin-bottom: 4px;
+}
+
+.bureau-program-axis-row .bureau-program-axis-desc {
+    margin-bottom: 0;
+}
+
+.bureau-program-axis-row .bureau-program-axis-btn {
+    width: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 6px 12px;
+}
+
+.bureau-today-host {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.bureau-academic-corner .bureau-stat-list {
+    gap: 8px;
+}
+
+.bureau-shortcuts-bottom {
+    margin-top: 4px;
+}
+
+/* =========================================================
+   GESTIONNAIRE DE PROGRAMMES DYNAMIQUES & ARCHIVES
+   ========================================================= */
+.bureau-program-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.prog-modal-window {
+    max-width: 760px;
+    width: 94vw;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.prog-modal-body {
+    overflow-y: auto;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.prog-meta-grid,
+.prog-obj-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+}
+
+.prog-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.prog-field label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.prog-field-wide {
+    grid-column: 1 / -1;
+}
+
+.prog-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.prog-archive-prev-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    padding: 8px 10px;
+    background: var(--bg-surface-alt);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.prog-section-divider {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.prog-objectives-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.prog-obj-row {
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--bg-surface-alt);
+}
+
+.prog-obj-row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.prog-obj-row-num {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+}
+
+.prog-obj-remove-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.prog-obj-remove-btn:hover {
+    color: #ef4444;
+}
+
+.prog-empty-rows {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    padding: 10px 0;
+}
+
+.prog-modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 22px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+}
+
+.prog-editor-summary {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.prog-footer-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.prog-arch-card {
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 14px;
+    background: var(--bg-surface);
+}
+
+.prog-arch-card.is-active {
+    border-color: var(--accent-primary);
+    background: var(--bg-surface-alt);
+}
+
+.prog-arch-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.prog-arch-status-pill {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    margin-bottom: 4px;
+}
+
+.prog-arch-status-pill.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.prog-arch-status-pill.archived {
+    background: var(--bg-surface-alt);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+}
+
+.prog-arch-title {
+    margin: 0 0 4px 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.prog-arch-dates {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.prog-arch-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.prog-arch-obj-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.prog-arch-obj-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+}
+
+.prog-arch-obj-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .prog-meta-grid,
+    .prog-obj-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
