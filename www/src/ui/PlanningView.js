@@ -504,6 +504,9 @@ export class PlanningView {
             <div class="bureau-nav-item" data-view="desktop">
                 <i class="bi bi-house-door"></i> Bureau
             </div>
+            <div class="bureau-nav-item" data-view="vision">
+                <i class="bi bi-stars"></i> Vision Board
+            </div>
             <div class="bureau-nav-item active" data-view="planning">
                 <i class="bi bi-calendar3"></i> Planning
             </div>

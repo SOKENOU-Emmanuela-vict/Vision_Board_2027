@@ -6,6 +6,7 @@ import { BilanView } from '../ui/BilanView.js?v=5';
 import { CoachChatView } from '../ui/CoachChatView.js?v=4';
 import { LifeView } from '../ui/LifeView.js?v=101';
 import { LanguageView } from '../ui/LanguageView.js?v=102';
+import { VisionBoardView } from '../ui/VisionBoardView.js?v=1';
 
 export class Router {
     constructor(containerId, app) {
@@ -13,6 +14,7 @@ export class Router {
         this.app = app;
         this.views = {
             desktop: new DesktopView(containerId, app),
+            vision: new VisionBoardView(containerId, app),
             academic: new AcademicView(containerId, app),
             life: new LifeView(containerId, app),
             languages: new LanguageView(containerId, app),

@@ -367,11 +367,8 @@ export class AcademicView {
             <div class="academic-certifications-wrapper">
                 <div style="margin-bottom:1rem;">
                     <p style="font-size:0.9rem; color:var(--text-secondary); margin:0;">
-                        Suivi des formations obligatoires et complémentaires du programme intensif (50 min/jour).
+                        Ajoute ici tes propres formations et certifications.
                     </p>
-                    <a href="https://learn-arduino-red.vercel.app/fr/#board" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:0.35rem; margin-top:0.35rem; font-size:0.82rem; font-weight:600; color:var(--accent-primary); text-decoration:none;">
-                        <i class="bi bi-cpu"></i> Pratique IoT sans matériel : Simulateur & Leçons Arduino 3D &rarr;
-                    </a>
                 </div>
                 <div class="academic-subjects-grid">
                     ${certs.map(c => {
@@ -463,6 +460,9 @@ export class AcademicView {
         <nav class="bureau-nav">
             <div class="bureau-nav-item" data-view="desktop">
                 <i class="bi bi-house-door"></i> <span>Bureau</span>
+            </div>
+            <div class="bureau-nav-item" data-view="vision">
+                <i class="bi bi-stars"></i> Vision Board
             </div>
             <div class="bureau-nav-item" data-view="planning">
                 <i class="bi bi-calendar3"></i> <span>Planning</span>
