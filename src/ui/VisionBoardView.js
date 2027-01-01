@@ -25,29 +25,37 @@ export class VisionBoardView {
 
     async _loadData() {
         const emptyWeeks = () => Array.from({ length: 52 }, () => Array(7).fill(false));
+        const emptyByDomain = () => Object.fromEntries(DOMAINS.map(d => [d.key, emptyWeeks()]));
         const defaults = {
             wordOfYear: '',
             affirmation: '',
             photos: [],
             goals: [],
-            weeks52: emptyWeeks()
+            weeks52: emptyWeeks(),
+            weeksByDomain: emptyByDomain()
         };
         try {
             const raw = this.app?.storage && typeof this.app.storage.loadData === 'function'
                 ? await this.app.storage.loadData(STORAGE_KEY)
                 : null;
             if (!raw || typeof raw !== 'object') return defaults;
-            const weeksRaw = Array.isArray(raw.weeks52) && raw.weeks52.length === 52 ? raw.weeks52 : emptyWeeks();
-            const weeks52 = weeksRaw.map(w => {
-                if (Array.isArray(w) && w.length === 7) return w.map(Boolean);
-                return Array(7).fill(Boolean(w));
-            });
+            const normWeeks = (arr) => {
+                const src = Array.isArray(arr) && arr.length === 52 ? arr : emptyWeeks();
+                return src.map(w => (Array.isArray(w) && w.length === 7 ? w.map(Boolean) : Array(7).fill(Boolean(w))));
+            };
+            const weeksByDomain = emptyByDomain();
+            if (raw.weeksByDomain && typeof raw.weeksByDomain === 'object') {
+                for (const d of DOMAINS) {
+                    weeksByDomain[d.key] = normWeeks(raw.weeksByDomain[d.key]);
+                }
+            }
             return {
                 wordOfYear: raw.wordOfYear || '',
                 affirmation: raw.affirmation || '',
                 photos: Array.isArray(raw.photos) ? raw.photos : [],
                 goals: Array.isArray(raw.goals) ? raw.goals : [],
-                weeks52
+                weeks52: normWeeks(raw.weeks52),
+                weeksByDomain
             };
         } catch {
             return defaults;
@@ -60,12 +68,20 @@ export class VisionBoardView {
         }
     }
 
+    _domainDaysCount(data, domainKey) {
+        const weeks = (data.weeksByDomain && data.weeksByDomain[domainKey]) || [];
+        return weeks.reduce((acc, w) => acc + (Array.isArray(w) ? w.filter(Boolean).length : 0), 0);
+    }
+
     _domainProgress(data, domainKey) {
         const goals = data.goals.filter(g => g.domain === domainKey);
-        if (goals.length > 0) {
-            const done = goals.filter(g => g.done).length;
-            return Math.round((done / goals.length) * 100);
-        }
+        const daysDone = this._domainDaysCount(data, domainKey);
+        const hasGoals = goals.length > 0;
+        const goalRatio = hasGoals ? goals.filter(g => g.done).length / goals.length : 0;
+        const dayRatio = Math.min(1, daysDone / 364);
+        if (hasGoals && daysDone > 0) return Math.round((goalRatio * 0.7 + dayRatio * 0.3) * 100);
+        if (hasGoals) return Math.round(goalRatio * 100);
+        if (daysDone > 0) return Math.max(1, Math.round(dayRatio * 100));
         return 0;
     }
 
@@ -140,8 +156,11 @@ export class VisionBoardView {
         const data = await this._loadData();
         const filteredPhotos = data.photos.filter(p => this.selectedDomain === 'Tout' || p.domain === this.selectedDomain);
         const filteredGoals = data.goals.filter(g => this.selectedDomain === 'Tout' || g.domain === this.selectedDomain);
-        const totalDaysDone = data.weeks52.reduce((acc, w) => acc + w.filter(Boolean).length, 0);
-        const completeWeeks = data.weeks52.filter(w => w.every(Boolean)).length;
+        const activeWeeks = this.selectedDomain === 'Tout'
+            ? data.weeks52
+            : (data.weeksByDomain[this.selectedDomain] || data.weeks52);
+        const totalDaysDone = activeWeeks.reduce((acc, w) => acc + w.filter(Boolean).length, 0);
+        const completeWeeks = activeWeeks.filter(w => w.every(Boolean)).length;
         const completeDomains = DOMAINS.filter(d => this._domainProgress(data, d.key) === 100);
         const incompleteDomains = DOMAINS.filter(d => this._domainProgress(data, d.key) < 100);
 
@@ -279,11 +298,11 @@ export class VisionBoardView {
         <!-- HEATMAP 52 SEMAINES AVEC JOURS -->
         <section style="background:${bgCard}; border:1px solid ${border}; border-radius:12px; padding:18px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                <h2 style="font-family:Georgia, serif; margin:0; font-size:1.2rem; color:${textMain};">Tes 52 semaines (clique pour ouvrir les 7 jours)</h2>
+                <h2 style="font-family:Georgia, serif; margin:0; font-size:1.2rem; color:${textMain};">Tes 52 semaines${this.selectedDomain !== 'Tout' ? ` — ${escapeHtml(this.selectedDomain)}` : ''} (clique pour ouvrir les 7 jours)</h2>
                 <span style="font-size:0.85rem; color:${accent}; font-weight:700;">${completeWeeks}/52 semaines · ${totalDaysDone}/364 jours</span>
             </div>
             <div style="display:grid; grid-template-columns:repeat(13, 1fr); gap:5px;">
-                ${data.weeks52.map((days, i) => {
+                ${activeWeeks.map((days, i) => {
                     const count = days.filter(Boolean).length;
                     const ratio = count / 7;
                     const isSel = this.selectedWeek === i;
@@ -293,12 +312,12 @@ export class VisionBoardView {
             ${this.selectedWeek !== null ? `
                 <div style="margin-top:14px; padding:12px; border-radius:10px; background:${bgAlt}; border:1px solid ${border};">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <strong style="font-size:0.9rem;">Semaine ${this.selectedWeek + 1} — ${data.weeks52[this.selectedWeek].filter(Boolean).length}/7 jours</strong>
+                        <strong style="font-size:0.9rem;">Semaine ${this.selectedWeek + 1} (${escapeHtml(this.selectedDomain)}) — ${activeWeeks[this.selectedWeek].filter(Boolean).length}/7 jours</strong>
                         <button type="button" id="vb-close-week" style="border:none; background:transparent; color:${textMuted}; cursor:pointer;">✕</button>
                     </div>
                     <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px;">
                         ${DAY_LABELS.map((lbl, di) => {
-                            const checked = data.weeks52[this.selectedWeek][di];
+                            const checked = activeWeeks[this.selectedWeek][di];
                             return `<button type="button" class="vb-day-btn" data-day="${di}" style="padding:8px 4px; border-radius:8px; cursor:pointer; font-size:0.8rem; font-weight:600; border:1px solid ${checked ? accent : border}; background:${checked ? accent : bgCard}; color:${checked ? accentText : textMain};">${lbl}</button>`;
                         }).join('')}
                     </div>
@@ -425,7 +444,14 @@ export class VisionBoardView {
             btn.addEventListener('click', async () => {
                 const di = Number(btn.getAttribute('data-day'));
                 if (this.selectedWeek !== null) {
-                    data.weeks52[this.selectedWeek][di] = !data.weeks52[this.selectedWeek][di];
+                    if (this.selectedDomain === 'Tout') {
+                        data.weeks52[this.selectedWeek][di] = !data.weeks52[this.selectedWeek][di];
+                    } else {
+                        const target = data.weeksByDomain[this.selectedDomain];
+                        if (target && target[this.selectedWeek]) {
+                            target[this.selectedWeek][di] = !target[this.selectedWeek][di];
+                        }
+                    }
                     await this._saveData(data);
                     this.render();
                 }
