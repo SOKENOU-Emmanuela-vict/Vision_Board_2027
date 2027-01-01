@@ -67,18 +67,9 @@ export class ProjectEngine {
     // --- PROJETS ---
     async getProjects() {
         let raw = await this.storage.loadData('projects');
-        if (!raw || !Array.isArray(raw) || raw.length === 0) {
-            raw = [JSON.parse(JSON.stringify(DEFAULT_GRAND_PROJECT))];
+        if (!raw || !Array.isArray(raw)) {
+            raw = [];
             await this.storage.saveData('projects', raw);
-        } else if (!raw.some(p => p.id === 'proj_grand_programme_2026' || (p.ideationStudies && p.ideationStudies.length > 0))) {
-            raw.push(JSON.parse(JSON.stringify(DEFAULT_GRAND_PROJECT)));
-            await this.storage.saveData('projects', raw);
-        } else {
-            const gp = raw.find(p => p.id === 'proj_grand_programme_2026');
-            if (gp && !gp.resourceUrl && DEFAULT_GRAND_PROJECT.resourceUrl) {
-                gp.resourceUrl = DEFAULT_GRAND_PROJECT.resourceUrl;
-                await this.storage.saveData('projects', raw);
-            }
         }
         return raw.map(p => new Project(p));
     }

@@ -364,9 +364,9 @@ export class DesktopView {
                 </div>
                 <div class="card-body">
                     <div class="bureau-shortcut-grid">
-                        <a href="https://www.shopify.com" target="_blank" rel="noopener noreferrer" class="bureau-shortcut-item" title="Shopify">
-                            <i class="bi bi-bag-check bureau-shortcut-icon"></i>
-                            <span class="bureau-shortcut-label">Shopify</span>
+                        <a href="https://learn-anything.xyz/" target="_blank" rel="noopener noreferrer" class="bureau-shortcut-item" title="Learn Anything">
+                            <i class="bi bi-journal-bookmark-fill bureau-shortcut-icon"></i>
+                            <span class="bureau-shortcut-label">Learn Anything</span>
                         </a>
                         <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="bureau-shortcut-item">
                             <i class="bi bi-youtube bureau-shortcut-icon youtube"></i>

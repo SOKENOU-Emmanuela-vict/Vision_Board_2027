@@ -124,8 +124,8 @@ export class ProgramEngine {
 
     async getPrograms() {
         let raw = await this.storage.loadData(LEARNING_PROGRAMS_STORAGE_KEY);
-        if (!raw || !Array.isArray(raw) || raw.length === 0) {
-            raw = [new Program(DEFAULT_INTENSIVE_PROGRAM_111H).toJSON()];
+        if (!raw || !Array.isArray(raw)) {
+            raw = [];
             await this.storage.saveData(LEARNING_PROGRAMS_STORAGE_KEY, raw);
         }
         return raw.map(p => new Program(p));
