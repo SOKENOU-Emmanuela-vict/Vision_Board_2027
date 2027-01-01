@@ -190,72 +190,7 @@ export class ProjectEngine {
     }
 
     // --- LECTURES ---
-    static DEFAULT_PROGRAM_BOOKS = [
-        { 
-            id: 'book_covey_7habits', 
-            title: "Les 7 habitudes de ceux qui réalisent tout ce qu'ils entreprennent", 
-            author: "Stephen Covey", 
-            totalPages: 432, 
-            pagesRead: 0, 
-            status: "to_read", 
-            targetDate: "2026-12-25", 
-            notes: "",
-            onlineUrl: "https://archive.org/details/lessepthabitudes0000cove_i7a3"
-        },
-        { 
-            id: 'book_clear_atomic', 
-            title: "Un rien peut tout changer (Atomic Habits)", 
-            author: "James Clear", 
-            totalPages: 320, 
-            pagesRead: 0, 
-            status: "to_read", 
-            targetDate: "2026-12-25", 
-            notes: "",
-            fileUrl: "/books/11%20-%20Atomic%20Habits%20(Les%20mini-habitudes%20qui%20changent%20tout)%20-%20James%20Clear.pdf"
-        },
-        { 
-            id: 'book_carnegie_public', 
-            title: "Comment parler en public", 
-            author: "Dale Carnegie", 
-            totalPages: 256, 
-            pagesRead: 0, 
-            status: "to_read", 
-            targetDate: "2026-12-25", 
-            notes: "",
-            onlineUrl: "https://archive.org/details/artofpublicspeak0000carn_p9h2"
-        },
-        { 
-            id: 'book_carnegie_friends', 
-            title: "Comment se faire des amis et influencer les autres", 
-            author: "Dale Carnegie", 
-            totalPages: 320, 
-            pagesRead: 0, 
-            status: "to_read", 
-            targetDate: "2026-12-25", 
-            notes: "",
-            fileUrl: "/books/12%20-%20Comment%20se%20faire%20des%20amis%20et%20influencer%20les%20autres%20-%20Dale%20Carnegie.pdf"
-        },
-        { 
-            id: 'book_mckeown_essentialism', 
-            title: "L'Essentialisme", 
-            author: "Greg McKeown", 
-            totalPages: 272, 
-            pagesRead: 0, 
-            status: "to_read", 
-            targetDate: "2026-12-25", 
-            notes: ""
-        },
-        { 
-            id: 'book_newport_deepwork', 
-            title: "Deep Work", 
-            author: "Cal Newport", 
-            totalPages: 304, 
-            pagesRead: 0, 
-            status: "to_read", 
-            targetDate: "2026-12-25", 
-            notes: ""
-        }
-    ];
+    static DEFAULT_PROGRAM_BOOKS = [];
 
     async getBooks() {
         let raw = await this.storage.loadData('books');
