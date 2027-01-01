@@ -4,21 +4,21 @@
    ========================================================= */
 
 [data-univers="ecole"] {
-    --bg-page: #fbf9f4;
+    --bg-page: #faf6f2;
     --bg-surface: #ffffff;
-    --bg-surface-alt: #f3efe6;
-    --bg-sidebar: #f5f1e8;
+    --bg-surface-alt: #f3ece6;
+    --bg-sidebar: #f6efe9;
     
-    --text-primary: #1f272e;
-    --text-secondary: #4b5863;
+    --text-primary: #2a181e;
+    --text-secondary: #6e545c;
     --text-tertiary: #7d8b96;
     
-    --border-subtle: #e2dbce;
-    --border-strong: #c7beae;
+    --border-subtle: #e5d8d0;
+    --border-strong: #d4c1b6;
     
-    --accent-primary: #183d3d; /* Vert bouteille d'encre profond */
-    --accent-primary-hover: #042929;
-    --accent-subtle: #eaf1ed;
+    --accent-primary: #6b1d35; /* Vert bouteille d'encre profond */
+    --accent-primary-hover: #521528;
+    --accent-subtle: #f2e4e8;
     --accent-text: #ffffff;
     --accent-deadline: #8a3324; /* Rouge garance / bordeaux sobre */
     
@@ -39,21 +39,21 @@ body.theme-dark[data-univers="ecole"],
 body.theme-dark [data-univers="ecole"],
 .theme-dark [data-univers="ecole"],
 [data-univers="ecole"].theme-dark {
-    --bg-page: #171b1f;
+    --bg-page: #faf6f2;
     --bg-surface: #1e242a;
-    --bg-surface-alt: #262d34;
-    --bg-sidebar: #15181c;
+    --bg-surface-alt: #f3ece6;
+    --bg-sidebar: #f6efe9;
     
-    --text-primary: #e8ecf0;
-    --text-secondary: #9aa8b5;
+    --text-primary: #2a181e;
+    --text-secondary: #6e545c;
     --text-tertiary: #6b7782;
     
-    --border-subtle: #2d3640;
-    --border-strong: #414e5c;
+    --border-subtle: #e5d8d0;
+    --border-strong: #d4c1b6;
     
-    --accent-primary: #457b7b;
-    --accent-primary-hover: #5a9696;
-    --accent-subtle: #1c2e2e;
+    --accent-primary: #6b1d35;
+    --accent-primary-hover: #521528;
+    --accent-subtle: #f2e4e8;
     --accent-text: #ffffff;
     --accent-deadline: #c95744;
     

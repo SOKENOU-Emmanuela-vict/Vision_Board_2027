@@ -4,21 +4,21 @@
    ========================================================= */
 
 [data-univers="vie"] {
-    --bg-page: #fbf8f3;
+    --bg-page: #faf6f2;
     --bg-surface: #ffffff;
-    --bg-surface-alt: #f4eee2;
-    --bg-sidebar: #f7f2e8;
+    --bg-surface-alt: #f3ece6;
+    --bg-sidebar: #f6efe9;
     
-    --text-primary: #3c342a;
-    --text-secondary: #746757;
+    --text-primary: #2a181e;
+    --text-secondary: #6e545c;
     --text-tertiary: #9e907f;
     
-    --border-subtle: #ede3d3;
-    --border-strong: #d8caba;
+    --border-subtle: #e5d8d0;
+    --border-strong: #d4c1b6;
     
-    --accent-primary: #5c7562; /* Sauge douce */
-    --accent-primary-hover: #485e4d;
-    --accent-subtle: #eff4f0;
+    --accent-primary: #6b1d35; /* Sauge douce */
+    --accent-primary-hover: #521528;
+    --accent-subtle: #f2e4e8;
     --accent-text: #ffffff;
     --accent-warm: #d97d5f; /* Terre cuite douce */
     

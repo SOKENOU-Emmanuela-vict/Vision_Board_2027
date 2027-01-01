@@ -4,26 +4,26 @@
    ========================================================= */
 
 [data-univers="planning"] {
-    --bg-page: #f8fafc;
+    --bg-page: #faf6f2;
     --bg-surface: #ffffff;
-    --bg-surface-alt: #f1f5f9;
-    --bg-sidebar: #f8fafc;
+    --bg-surface-alt: #f3ece6;
+    --bg-sidebar: #f6efe9;
 
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-tertiary: #94a3b8;
+    --text-primary: #2a181e;
+    --text-secondary: #6e545c;
+    --text-tertiary: #9e868d;
 
-    --border-subtle: #e2e8f0;
-    --border-strong: #cbd5e1;
+    --border-subtle: #e5d8d0;
+    --border-strong: #d4c1b6;
 
-    --accent-primary: #334155;
-    --accent-primary-hover: #1e293b;
-    --accent-subtle: #e2e8f0;
+    --accent-primary: #6b1d35;
+    --accent-primary-hover: #521528;
+    --accent-subtle: #f2e4e8;
     --accent-text: #ffffff;
 
-    --accent-school: #334155;
-    --accent-life: #5c7562;
-    --accent-lang: #64748b;
+    --accent-school: #6b1d35;
+    --accent-life: #8b3a4f;
+    --accent-lang: #a84f65;
 
     --card-radius: 8px;
     --btn-radius: 6px;
