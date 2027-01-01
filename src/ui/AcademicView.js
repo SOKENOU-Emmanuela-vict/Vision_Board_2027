@@ -28,7 +28,7 @@ export class AcademicView {
         }
 
         const blocks = [
-            { id: 0, title: "L2 IA 2026-2027", icon: '<i class="bi bi-mortarboard"></i>' },
+            { id: 0, title: "Mes cours", icon: '<i class="bi bi-mortarboard"></i>' },
             { id: 1, title: "Projets & Stages", icon: '<i class="bi bi-briefcase"></i>' },
             { id: 2, title: "Certifications & Formations", icon: '<i class="bi bi-patch-check"></i>' }
         ];
@@ -457,7 +457,7 @@ export class AcademicView {
             <div class="bureau-brand-icon">
                 <i class="bi bi-book"></i>
             </div>
-            <span>Learning OS</span>
+            <span>Vision Board 2027</span>
         </div>
         
         <nav class="bureau-nav">
@@ -476,10 +476,7 @@ export class AcademicView {
             <div class="bureau-nav-item" data-view="life">
                 <i class="bi bi-heart"></i> <span>Vie</span>
             </div>
-            <div class="bureau-nav-item" data-view="chat">
-                <i class="bi bi-robot"></i> <span>Coach</span>
-            </div>
-        </nav>
+            </nav>
     </aside>
 
     <!-- MAIN CONTENT -->

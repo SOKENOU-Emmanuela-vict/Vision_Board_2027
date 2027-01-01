@@ -496,7 +496,7 @@ export class PlanningView {
             <div class="bureau-brand-icon">
                 <i class="bi bi-check2-square"></i>
             </div>
-            Learning OS
+            Vision Board 2027
         </div>
         
         <!-- ONGLETS -->
@@ -516,10 +516,7 @@ export class PlanningView {
             <div class="bureau-nav-item" data-view="life">
                 <i class="bi bi-heart"></i> Vie
             </div>
-            <div class="bureau-nav-item" data-view="chat">
-                <i class="bi bi-robot"></i> Coach
             </div>
-        </div>
     </div>
 
     <!-- MAIN CONTENT -->

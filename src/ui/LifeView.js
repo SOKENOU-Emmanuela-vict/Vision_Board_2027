@@ -53,7 +53,7 @@ export class LifeView {
             <div class="bureau-brand-icon">
                 <i class="bi bi-book"></i>
             </div>
-            Learning OS
+            Vision Board 2027
         </div>
         
         <!-- ONGLETS -->
@@ -73,10 +73,7 @@ export class LifeView {
             <div class="bureau-nav-item active" data-view="life">
                 <i class="bi bi-heart"></i> Vie
             </div>
-            <div class="bureau-nav-item" data-view="chat">
-                <i class="bi bi-robot"></i> Coach
             </div>
-        </div>
     </div>
 
     <!-- MAIN CONTENT -->

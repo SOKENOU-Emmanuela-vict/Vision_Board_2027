@@ -77,7 +77,7 @@ export class DesktopView {
                                 </div>
                                 <h2 class="bureau-program-title">Définis ton prochain programme</h2>
                                 <span class="bureau-program-meta">
-                                    Regroupe tes objectifs (École, Langues, Vie) avec tes dates et durées ; Learning OS synchronise chaque objectif dans sa section.
+                                    Regroupe tes objectifs (École, Langues, Vie) avec tes dates et durées ; Vision Board 2027 synchronise chaque objectif dans sa section.
                                 </span>
                             </div>
                         </div>
@@ -196,7 +196,7 @@ export class DesktopView {
     <aside class="bureau-sidebar">
         <div class="bureau-brand">
             <div class="bureau-brand-icon"><i class="bi bi-lightning-charge-fill"></i></div>
-            <span>Learning OS</span>
+            <span>Vision Board 2027</span>
         </div>
         
         <!-- ONGLETS NAVIGATION -->
@@ -216,10 +216,7 @@ export class DesktopView {
             <div class="bureau-nav-item" data-view="life">
                 <i class="bi bi-heart"></i> Vie
             </div>
-            <div class="bureau-nav-item" data-view="chat">
-                <i class="bi bi-robot"></i> Coach
-            </div>
-        </nav>
+            </nav>
     </aside>
 
     <!-- CONTENU PRINCIPAL -->
