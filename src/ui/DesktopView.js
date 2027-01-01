@@ -248,7 +248,7 @@ export class DesktopView {
                         ? 'Sauvegarde active dans le Cloud Firebase et en local'
                         : (serverOk
                             ? 'Sauvegardé dans le navigateur et sur le fichier disque PC'
-                            : 'Sauvegardé uniquement dans ce navigateur : active le Cloud Firebase ou exporte un fichier .json');
+                            : 'Sauvegardé sur cet appareil : pense à faire une copie de sauvegarde régulièrement');
                     return `<button type="button" id="btn-cloud-account" class="${cls}" title="${escapeHtml(title)}"><i class="bi ${icon}"></i> <span>${escapeHtml(label)}</span></button>
                 <button type="button" id="btn-backup-modal" class="btn btn-secondary btn-sm" title="${escapeHtml(saveTitle)}">
                     <i class="bi bi-shield-check"></i> <span>Sauvegarde · ${escapeHtml(saveBadge)}</span>
@@ -413,17 +413,17 @@ export class DesktopView {
                     const isOnline = cloud && cloud.signedIn;
                     const serverOk = Boolean(this.app?.storage?.local?._serverAvailable || this.app?.storage?._serverAvailable);
                     if (isOnline) return '<strong>Mode actif : Cloud Firebase + Cache local.</strong> Tes données sont synchronisées automatiquement.';
-                    if (serverOk) return '<strong>Mode actif : Disque PC (.learning_os_state.json) + Navigateur.</strong> Pour accéder partout sans backend, connecte ton compte Firebase gratuit.';
-                    return '<strong>Mode actif : Navigateur seul (IndexedDB).</strong> Sans serveur ni compte Cloud, tes données restent liées à ce navigateur. Exporte un fichier .json ou connecte Firebase.';
+                    if (serverOk) return '<strong>Sauvegarde automatique active sur cet ordinateur.</strong> Tes données sont enregistrées automatiquement.';
+                    return '<strong>Sauvegarde automatique active sur cet appareil.</strong> Pense à enregistrer une copie de sauvegarde de temps en temps.';
                 })()}
             </p>
             <div class="bureau-backup-actions-col">
                 <button type="button" id="btn-export-data" class="btn btn-primary bureau-btn-export">
-                    <i class="bi bi-download"></i> Enregistrer une copie sur mon PC (.json)
+                    <i class="bi bi-download"></i> Enregistrer une copie de sauvegarde
                 </button>
                 <div class="bureau-backup-divider">ou</div>
                 <label for="input-import-data" class="btn btn-outline bureau-btn-import-label">
-                    <i class="bi bi-upload"></i> Importer une sauvegarde (.json)
+                    <i class="bi bi-upload"></i> Restaurer une sauvegarde
                 </label>
                 <input type="file" id="input-import-data" accept=".json" hidden>
             </div>
@@ -606,7 +606,7 @@ export class DesktopView {
                         try {
                             const handle = await window.showSaveFilePicker({
                                 suggestedName: fileName,
-                                types: [{ description: 'Sauvegarde Learning OS (JSON)', accept: { 'application/json': ['.json'] } }]
+                                types: [{ description: 'Fichier de sauvegarde Vision Board 2027', accept: { 'application/json': ['.json'] } }]
                             });
                             const writable = await handle.createWritable();
                             await writable.write(jsonStr);
