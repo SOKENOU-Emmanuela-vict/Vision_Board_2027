@@ -9,6 +9,7 @@ const DOMAINS = [
     { key: 'Joie', color: '#b86b7d' }
 ];
 
+const DAY_LABELS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const STORAGE_KEY = 'vision_board_2027';
 
 export class VisionBoardView {
@@ -18,28 +19,35 @@ export class VisionBoardView {
             : (containerId || (typeof document !== 'undefined' ? document.getElementById('app-root') : null));
         this.app = app;
         this.selectedDomain = 'Tout';
+        this.selectedWeek = null;
         this.darkMode = false;
     }
 
     async _loadData() {
+        const emptyWeeks = () => Array.from({ length: 52 }, () => Array(7).fill(false));
         const defaults = {
             wordOfYear: '',
             affirmation: '',
             photos: [],
             goals: [],
-            weeks52: Array(52).fill(false)
+            weeks52: emptyWeeks()
         };
         try {
             const raw = this.app?.storage && typeof this.app.storage.loadData === 'function'
                 ? await this.app.storage.loadData(STORAGE_KEY)
                 : null;
             if (!raw || typeof raw !== 'object') return defaults;
+            const weeksRaw = Array.isArray(raw.weeks52) && raw.weeks52.length === 52 ? raw.weeks52 : emptyWeeks();
+            const weeks52 = weeksRaw.map(w => {
+                if (Array.isArray(w) && w.length === 7) return w.map(Boolean);
+                return Array(7).fill(Boolean(w));
+            });
             return {
                 wordOfYear: raw.wordOfYear || '',
                 affirmation: raw.affirmation || '',
                 photos: Array.isArray(raw.photos) ? raw.photos : [],
                 goals: Array.isArray(raw.goals) ? raw.goals : [],
-                weeks52: Array.isArray(raw.weeks52) && raw.weeks52.length === 52 ? raw.weeks52 : Array(52).fill(false)
+                weeks52
             };
         } catch {
             return defaults;
@@ -52,41 +60,77 @@ export class VisionBoardView {
         }
     }
 
-    _buildWheelSvg(wordOfYear) {
-        const cx = 140, cy = 140, rOuter = 128, rInner = 48;
+    _domainProgress(data, domainKey) {
+        const goals = data.goals.filter(g => g.domain === domainKey);
+        if (goals.length > 0) {
+            const done = goals.filter(g => g.done).length;
+            return Math.round((done / goals.length) * 100);
+        }
+        return 0;
+    }
+
+    _arcPath(cx, cy, r, a0, a1) {
+        const x0 = cx + r * Math.cos(a0);
+        const y0 = cy + r * Math.sin(a0);
+        const x1 = cx + r * Math.cos(a1);
+        const y1 = cy + r * Math.sin(a1);
+        return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+    }
+
+    _buildWheelSvg(data) {
+        const cx = 150, cy = 150, rOuter = 118, rInner = 46, rArcOuter = 134, rArcInner = 54;
         const step = (Math.PI * 2) / DOMAINS.length;
+        const trackBorder = this.darkMode ? '#3d2c4f' : '#e5d8d0';
+        const centerBg = this.darkMode ? '#251931' : '#ffffff';
+        const centerTitle = this.darkMode ? '#f5effa' : '#2a181e';
+        const centerSub = this.darkMode ? '#b794f4' : '#6b1d35';
+
         const slices = DOMAINS.map((d, i) => {
             const a0 = i * step - Math.PI / 2;
             const a1 = a0 + step;
-            const x0 = cx + rOuter * Math.cos(a0);
-            const y0 = cy + rOuter * Math.sin(a0);
-            const x1 = cx + rOuter * Math.cos(a1);
-            const y1 = cy + rOuter * Math.sin(a1);
-            const ix0 = cx + rInner * Math.cos(a1);
-            const iy0 = cy + rInner * Math.sin(a1);
-            const ix1 = cx + rInner * Math.cos(a0);
-            const iy1 = cy + rInner * Math.sin(a0);
+            const pct = this._domainProgress(data, d.key);
+            const active = this.selectedDomain === d.key;
+            const opacity = this.selectedDomain === 'Tout' || active ? '1' : '0.45';
+
+            // Wedge background
+            const x0 = cx + rOuter * Math.cos(a0), y0 = cy + rOuter * Math.sin(a0);
+            const x1 = cx + rOuter * Math.cos(a1), y1 = cy + rOuter * Math.sin(a1);
+            const ix0 = cx + rInner * Math.cos(a1), iy0 = cy + rInner * Math.sin(a1);
+            const ix1 = cx + rInner * Math.cos(a0), iy1 = cy + rInner * Math.sin(a0);
+            const wedgePath = `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${rOuter} ${rOuter} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L ${ix0.toFixed(1)} ${iy0.toFixed(1)} A ${rInner} ${rInner} 0 0 0 ${ix1.toFixed(1)} ${iy1.toFixed(1)} Z`;
+
+            // Outer & inner progress arcs that grow until all 6 touch and close the circle
+            const gap = 0.015;
+            const trackOuter = this._arcPath(cx, cy, rArcOuter, a0 + gap, a1 - gap);
+            const trackInner = this._arcPath(cx, cy, rArcInner, a0 + gap, a1 - gap);
+            const progEnd = a0 + gap + ((a1 - a0 - gap * 2) * (pct / 100));
+            const progOuter = pct > 0 ? this._arcPath(cx, cy, rArcOuter, a0 + gap, progEnd) : '';
+            const progInner = pct > 0 ? this._arcPath(cx, cy, rArcInner, a0 + gap, progEnd) : '';
+
             const mid = a0 + step / 2;
             const tx = cx + ((rOuter + rInner) / 2) * Math.cos(mid);
             const ty = cy + ((rOuter + rInner) / 2) * Math.sin(mid);
-            const active = this.selectedDomain === d.key;
-            const opacity = this.selectedDomain === 'Tout' || active ? '1' : '0.45';
-            const path = `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${rOuter} ${rOuter} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L ${ix0.toFixed(1)} ${iy0.toFixed(1)} A ${rInner} ${rInner} 0 0 0 ${ix1.toFixed(1)} ${iy1.toFixed(1)} Z`;
+
             return `
                 <g class="vb-wheel-slice" data-domain="${d.key}" style="cursor:pointer; opacity:${opacity}; transition:opacity 0.2s;">
-                    <path d="${path}" fill="${d.color}" stroke="#faf6f2" stroke-width="${active ? '4' : '2'}"></path>
-                    <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" font-size="12" font-weight="600">${d.key}</text>
+                    <path d="${wedgePath}" fill="${d.color}" fill-opacity="${0.22 + (pct / 100) * 0.78}" stroke="${this.darkMode ? '#1b1224' : '#faf6f2'}" stroke-width="${active ? '4' : '2'}"></path>
+                    <path d="${trackOuter}" fill="none" stroke="${trackBorder}" stroke-width="6" stroke-linecap="round"></path>
+                    ${progOuter ? `<path d="${progOuter}" fill="none" stroke="${d.color}" stroke-width="6" stroke-linecap="round"></path>` : ''}
+                    <path d="${trackInner}" fill="none" stroke="${trackBorder}" stroke-width="4" stroke-linecap="round"></path>
+                    ${progInner ? `<path d="${progInner}" fill="none" stroke="${d.color}" stroke-width="4" stroke-linecap="round"></path>` : ''}
+                    <text x="${tx.toFixed(1)}" y="${(ty - 6).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${pct >= 50 ? '#ffffff' : centerTitle}" font-size="11" font-weight="700">${d.key}</text>
+                    <text x="${tx.toFixed(1)}" y="${(ty + 9).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${pct >= 50 ? '#f2e4e8' : centerSub}" font-size="10" font-weight="600">${pct}%</text>
                 </g>
             `;
         }).join('');
 
-        const centerText = wordOfYear ? wordOfYear.slice(0, 12) : '2027';
+        const centerText = data.wordOfYear ? data.wordOfYear.slice(0, 12) : '2027';
         return `
-            <svg viewBox="0 0 280 280" style="width:260px; max-width:100%; height:auto; display:block; margin:0 auto;">
+            <svg viewBox="0 0 300 300" style="width:280px; max-width:100%; height:auto; display:block; margin:0 auto;">
                 ${slices}
-                <circle cx="${cx}" cy="${cy}" r="${rInner - 2}" fill="#ffffff" stroke="#e5d8d0" stroke-width="2" class="vb-wheel-center" style="cursor:pointer;"></circle>
-                <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#6b1d35" font-size="10" font-weight="600">MON ANNÉE</text>
-                <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#2a181e" font-size="13" font-weight="700">${escapeHtml(centerText)}</text>
+                <circle cx="${cx}" cy="${cy}" r="${rInner - 4}" fill="${centerBg}" stroke="${trackBorder}" stroke-width="2" class="vb-wheel-center" style="cursor:pointer;"></circle>
+                <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="${centerSub}" font-size="9" font-weight="700">MON ANNÉE</text>
+                <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="${centerTitle}" font-size="12" font-weight="700">${escapeHtml(centerText)}</text>
             </svg>
         `;
     }
@@ -96,7 +140,10 @@ export class VisionBoardView {
         const data = await this._loadData();
         const filteredPhotos = data.photos.filter(p => this.selectedDomain === 'Tout' || p.domain === this.selectedDomain);
         const filteredGoals = data.goals.filter(g => this.selectedDomain === 'Tout' || g.domain === this.selectedDomain);
-        const doneWeeks = data.weeks52.filter(Boolean).length;
+        const totalDaysDone = data.weeks52.reduce((acc, w) => acc + w.filter(Boolean).length, 0);
+        const completeWeeks = data.weeks52.filter(w => w.every(Boolean)).length;
+        const completeDomains = DOMAINS.filter(d => this._domainProgress(data, d.key) === 100);
+        const incompleteDomains = DOMAINS.filter(d => this._domainProgress(data, d.key) < 100);
 
         const bgPage = this.darkMode ? '#1b1224' : '#faf6f2';
         const bgCard = this.darkMode ? '#251931' : '#ffffff';
@@ -131,17 +178,23 @@ export class VisionBoardView {
         <header style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
             <div>
                 <h1 style="font-family:Georgia, serif; margin:0; font-size:1.65rem; color:${textMain};">Vision Board 2027</h1>
-                <p style="margin:4px 0 0; color:${textMuted}; font-size:0.9rem;">Clique sur une part de la roue pour filtrer tes photos et objectifs.</p>
+                <p style="margin:4px 0 0; color:${textMuted}; font-size:0.9rem;">Les 6 arcs autour du cercle avancent jusqu’à se toucher quand tout est atteint.</p>
             </div>
             <button type="button" id="vb-edit-word" class="btn btn-sm" style="background:${accent}; color:${accentText}; border:none; border-radius:8px; padding:8px 14px; cursor:pointer; font-weight:600;">
                 Définir mon mot & affirmation
             </button>
         </header>
 
-        <!-- ROUE 2027 + AFFIRMATION -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-bottom:20px;">
+        <!-- ROUE 2027 + ARCS DE PROGRESSION + AFFIRMATION -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:20px;">
             <div style="background:${bgCard}; border:1px solid ${border}; border-radius:12px; padding:18px; text-align:center;">
-                ${this._buildWheelSvg(data.wordOfYear)}
+                ${this._buildWheelSvg(data)}
+                <div style="font-size:0.82rem; color:${textMuted}; margin-top:6px;">
+                    <strong>${completeDomains.length} / 6</strong> domaines complets
+                    ${completeDomains.length === 6
+                        ? ' — Cercle fermé !'
+                        : ` · Reste : ${incompleteDomains.map(d => d.key).join(', ')}`}
+                </div>
                 <button type="button" id="vb-reset-filter" style="margin-top:8px; background:transparent; border:1px solid ${border}; color:${textMuted}; border-radius:999px; padding:4px 12px; font-size:0.8rem; cursor:pointer;">
                     Filtre actif : ${escapeHtml(this.selectedDomain)} ${this.selectedDomain !== 'Tout' ? '(Tout afficher)' : ''}
                 </button>
@@ -162,9 +215,7 @@ export class VisionBoardView {
 
         <!-- GRILLE DE PHOTOS -->
         <section style="background:${bgCard}; border:1px solid ${border}; border-radius:12px; padding:18px; margin-bottom:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-                <h2 style="font-family:Georgia, serif; margin:0; font-size:1.2rem; color:${textMain};">Mes photos d’inspiration (${filteredPhotos.length})</h2>
-            </div>
+            <h2 style="font-family:Georgia, serif; margin:0 0 12px; font-size:1.2rem; color:${textMain};">Mes photos d’inspiration (${filteredPhotos.length})</h2>
             <form id="vb-form-photo" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
                 <input type="text" id="vb-photo-title" class="form-input" placeholder="Titre de l’image..." required style="flex:2; min-width:150px;">
                 <select id="vb-photo-domain" class="form-input" style="flex:1; min-width:120px;">
@@ -225,17 +276,34 @@ export class VisionBoardView {
                    </div>`}
         </section>
 
-        <!-- HEATMAP 52 SEMAINES -->
+        <!-- HEATMAP 52 SEMAINES AVEC JOURS -->
         <section style="background:${bgCard}; border:1px solid ${border}; border-radius:12px; padding:18px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <h2 style="font-family:Georgia, serif; margin:0; font-size:1.2rem; color:${textMain};">Tes 52 semaines</h2>
-                <span style="font-size:0.85rem; color:${accent}; font-weight:700;">${doneWeeks} / 52</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <h2 style="font-family:Georgia, serif; margin:0; font-size:1.2rem; color:${textMain};">Tes 52 semaines (clique pour ouvrir les 7 jours)</h2>
+                <span style="font-size:0.85rem; color:${accent}; font-weight:700;">${completeWeeks}/52 semaines · ${totalDaysDone}/364 jours</span>
             </div>
             <div style="display:grid; grid-template-columns:repeat(13, 1fr); gap:5px;">
-                ${data.weeks52.map((done, i) => `
-                    <div class="vb-week-cell" data-week="${i}" title="Semaine ${i + 1}" style="aspect-ratio:1; border-radius:4px; cursor:pointer; background:${done ? accent : bgAlt}; border:1px solid ${done ? accent : border};"></div>
-                `).join('')}
+                ${data.weeks52.map((days, i) => {
+                    const count = days.filter(Boolean).length;
+                    const ratio = count / 7;
+                    const isSel = this.selectedWeek === i;
+                    return `<div class="vb-week-cell" data-week="${i}" title="Semaine ${i + 1} (${count}/7 jours)" style="aspect-ratio:1; border-radius:5px; cursor:pointer; background:${count > 0 ? accent : bgAlt}; opacity:${count > 0 ? (0.3 + ratio * 0.7).toFixed(2) : '1'}; border:${isSel ? `2px solid ${textMain}` : `1px solid ${border}`};"></div>`;
+                }).join('')}
             </div>
+            ${this.selectedWeek !== null ? `
+                <div style="margin-top:14px; padding:12px; border-radius:10px; background:${bgAlt}; border:1px solid ${border};">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <strong style="font-size:0.9rem;">Semaine ${this.selectedWeek + 1} — ${data.weeks52[this.selectedWeek].filter(Boolean).length}/7 jours</strong>
+                        <button type="button" id="vb-close-week" style="border:none; background:transparent; color:${textMuted}; cursor:pointer;">✕</button>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px;">
+                        ${DAY_LABELS.map((lbl, di) => {
+                            const checked = data.weeks52[this.selectedWeek][di];
+                            return `<button type="button" class="vb-day-btn" data-day="${di}" style="padding:8px 4px; border-radius:8px; cursor:pointer; font-size:0.8rem; font-weight:600; border:1px solid ${checked ? accent : border}; background:${checked ? accent : bgCard}; color:${checked ? accentText : textMain};">${lbl}</button>`;
+                        }).join('')}
+                    </div>
+                </div>
+            ` : ''}
         </section>
     </main>
 </div>`;
@@ -338,13 +406,26 @@ export class VisionBoardView {
             });
         });
 
-        // 52 weeks heatmap
+        // 52 weeks -> open 7 days panel
         this.container.querySelectorAll('.vb-week-cell').forEach(cell => {
-            cell.addEventListener('click', async () => {
+            cell.addEventListener('click', () => {
                 const i = Number(cell.getAttribute('data-week'));
-                data.weeks52[i] = !data.weeks52[i];
-                await this._saveData(data);
+                this.selectedWeek = this.selectedWeek === i ? null : i;
                 this.render();
+            });
+        });
+        this.container.querySelector('#vb-close-week')?.addEventListener('click', () => {
+            this.selectedWeek = null;
+            this.render();
+        });
+        this.container.querySelectorAll('.vb-day-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const di = Number(btn.getAttribute('data-day'));
+                if (this.selectedWeek !== null) {
+                    data.weeks52[this.selectedWeek][di] = !data.weeks52[this.selectedWeek][di];
+                    await this._saveData(data);
+                    this.render();
+                }
             });
         });
     }
