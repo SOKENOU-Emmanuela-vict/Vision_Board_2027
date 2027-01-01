@@ -51,9 +51,7 @@ export class DesktopView {
         // Programme actif dynamique (ou repli déterministe vers le programme 111h si l'état n'a pas encore chargé les programmes)
         const snapshotHelper = this.app.programEngine || new ProgramEngine(this.app.storage);
         const hasProgramList = Array.isArray(state.learningPrograms) && state.learningPrograms.length > 0;
-        const activeProgram = hasProgramList
-            ? (state.activeProgram || null)
-            : snapshotHelper.computeProgramSnapshot(DEFAULT_INTENSIVE_PROGRAM_111H, { ...state, userLanguages }, pedaDate);
+        const activeProgram = state.activeProgram || null;
         const archivedCount = Array.isArray(state.archivedPrograms) ? state.archivedPrograms.length : 0;
 
         const xpPercent = Math.min(100, ((state.userProfile?.gamification?.xp || 0) / (state.userProfile?.gamification?.nextLevelXp || 1000)) * 100);
