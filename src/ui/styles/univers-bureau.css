@@ -4,27 +4,27 @@
    ========================================================= */
 
 [data-univers="bureau"] {
-    --bg-page: #fafafa;
+    --bg-page: #faf6f2;
     --bg-surface: #ffffff;
-    --bg-surface-alt: #f4f4f2;
-    --bg-sidebar: #f7f6f3;
+    --bg-surface-alt: #f3ece6;
+    --bg-sidebar: #f6efe9;
     
-    --text-primary: #2d2d2a;
-    --text-secondary: #6e6e68;
-    --text-tertiary: #9b9b94;
+    --text-primary: #2a181e;
+    --text-secondary: #6e545c;
+    --text-tertiary: #9e868d;
     
-    --border-subtle: #eae8e3;
-    --border-strong: #d3d1cb;
+    --border-subtle: #e5d8d0;
+    --border-strong: #d4c1b6;
     
-    --accent-primary: #2468d6;
-    --accent-primary-hover: #1b52aa;
-    --accent-subtle: #ebf2fc;
+    --accent-primary: #6b1d35;
+    --accent-primary-hover: #521528;
+    --accent-subtle: #f2e4e8;
     --accent-text: #ffffff;
     
-    --font-heading: var(--font-sans);
-    --card-radius: 6px;
-    --btn-radius: 5px;
-    --input-radius: 5px;
+    --font-heading: Georgia, "Times New Roman", serif;
+    --card-radius: 10px;
+    --btn-radius: 8px;
+    --input-radius: 8px;
     
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
     --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.06);
