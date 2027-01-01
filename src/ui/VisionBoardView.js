@@ -217,7 +217,7 @@ export class VisionBoardView {
         <section style="background:${bgCard}; border:1px solid ${border}; border-radius:12px; padding:18px; margin-bottom:20px;">
             <h2 style="font-family:Georgia, serif; margin:0 0 12px; font-size:1.2rem; color:${textMain};">Mes photos d’inspiration (${filteredPhotos.length})</h2>
             <form id="vb-form-photo" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-                <input type="text" id="vb-photo-title" class="form-input" placeholder="Titre de l’image..." required style="flex:2; min-width:150px;">
+                <input type="text" id="vb-photo-title" class="form-input" placeholder="Titre de l’image (optionnel)..." style="flex:2; min-width:150px;">
                 <select id="vb-photo-domain" class="form-input" style="flex:1; min-width:120px;">
                     ${DOMAINS.map(d => `<option value="${d.key}">${d.key}</option>`).join('')}
                 </select>
@@ -352,9 +352,12 @@ export class VisionBoardView {
         // Add photo
         this.container.querySelector('#vb-form-photo')?.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const title = (this.container.querySelector('#vb-photo-title')?.value || '').trim();
-            const domain = this.container.querySelector('#vb-photo-domain')?.value || 'Joie';
             const file = this.container.querySelector('#vb-photo-file')?.files?.[0];
+            let title = (this.container.querySelector('#vb-photo-title')?.value || '').trim();
+            if (!title && file && file.name) {
+                title = file.name.replace(/\.[^.]+$/, '');
+            }
+            const domain = this.container.querySelector('#vb-photo-domain')?.value || 'Joie';
             let img = '';
             if (file) {
                 img = await new Promise((resolve) => {
@@ -364,8 +367,8 @@ export class VisionBoardView {
                     r.readAsDataURL(file);
                 });
             }
-            if (title) {
-                data.photos.push({ title, domain, img });
+            if (title || img) {
+                data.photos.push({ title: title || 'Inspiration 2027', domain, img });
                 await this._saveData(data);
                 this.render();
             }
