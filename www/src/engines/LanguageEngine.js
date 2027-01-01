@@ -123,16 +123,10 @@ export class LanguageEngine {
     async getLanguages() {
         let list = await this.storage.loadData('user_languages');
         let dirty = false;
-        if (!list || !Array.isArray(list) || list.length === 0) {
-            list = [DEFAULT_PROGRAM_ENGLISH];
+        if (!list || !Array.isArray(list)) {
+            list = [];
             dirty = true;
         } else {
-            // S'assurer que l'Anglais avec ses 4 piliers est toujours présent
-            const englishIndex = list.findIndex(l => l.id === 'lang_english' || /anglais|english/i.test(l.name));
-            if (englishIndex === -1) {
-                list.push(DEFAULT_PROGRAM_ENGLISH);
-                dirty = true;
-            }
             list = list.map(item => {
                 const hadPillars = Boolean(item && item.pillars);
                 const hadMode = Boolean(item && item.scheduleMode);
