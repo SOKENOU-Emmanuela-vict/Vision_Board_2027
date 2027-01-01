@@ -178,7 +178,7 @@ export class VisionBoardView {
         <header style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
             <div>
                 <h1 style="font-family:Georgia, serif; margin:0; font-size:1.65rem; color:${textMain};">Vision Board 2027</h1>
-                <p style="margin:4px 0 0; color:${textMuted}; font-size:0.9rem;">Les 6 arcs autour du cercle avancent jusqu’à se toucher quand tout est atteint.</p>
+                <p style="margin:4px 0 0; color:${textMuted}; font-size:0.9rem;">Ton espace pour visualiser et suivre ton année 2027.</p>
             </div>
             <button type="button" id="vb-edit-word" class="btn btn-sm" style="background:${accent}; color:${accentText}; border:none; border-radius:8px; padding:8px 14px; cursor:pointer; font-weight:600;">
                 Définir mon mot & affirmation
