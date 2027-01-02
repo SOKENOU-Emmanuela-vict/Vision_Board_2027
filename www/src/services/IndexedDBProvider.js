@@ -126,14 +126,17 @@ export class IndexedDBProvider extends StorageProvider {
                     request.onerror = () => reject(request.error);
                 });
             } catch (e) {
-                AppLogger.error(`IndexedDB put error for ${key}: ` + e.message);
+                AppLogger.error(`IndexedDB put error for ${key}: ` + (e?.message || e));
+                throw e;
             }
         }
         try {
             if (typeof window !== 'undefined' && window.localStorage) {
                 window.localStorage.setItem('idb_backup_' + key, JSON.stringify(data));
             }
-        } catch (_) { }
+        } catch (lsErr) {
+            AppLogger.warn(`localStorage backup error for ${key}: ` + (lsErr?.message || lsErr));
+        }
         if (ts !== null) this._setSyncTs(key, ts);
     }
 
@@ -342,7 +345,10 @@ export class IndexedDBProvider extends StorageProvider {
                     request.onsuccess = () => resolve();
                     request.onerror = () => reject(request.error);
                 });
-            } catch (_) { }
+            } catch (e) {
+                AppLogger.error(`IndexedDB delete error for ${key}: ` + (e?.message || e));
+                throw e;
+            }
         }
         try {
             if (typeof window !== 'undefined' && window.localStorage) {

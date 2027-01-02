@@ -54,7 +54,7 @@ export function isSafeRasterImageUrl(src) {
     if (typeof src !== 'string') return false;
     const trimmed = src.trim();
     if (trimmed === '') return false;
-    return /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed);
+    return /^data:image\/(jpeg|jpg|png|webp|gif|bmp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed);
 }
 
 /**
@@ -68,7 +68,7 @@ export function isSafeLocalOrRasterImageUrl(src) {
     const trimmed = src.trim();
     if (trimmed === '') return false;
     if (isSafeRasterImageUrl(trimmed)) return true;
-    return /^(?:\.\/)?assets\/[A-Za-z0-9_\-./]+\.(?:jpe?g|png|webp|gif)$/i.test(trimmed) && !trimmed.includes('..');
+    return /^(?:\.\/)?assets\/[A-Za-z0-9_\-./]+\.(?:jpe?g|png|webp|gif|bmp)$/i.test(trimmed) && !trimmed.includes('..');
 }
 
 /**

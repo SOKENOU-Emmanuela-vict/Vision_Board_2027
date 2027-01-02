@@ -2966,7 +2966,7 @@ export class App {
             throw new Error('Sauvegarde invalide : le contenu doit être un objet JSON.');
         }
 
-        const safeImageRe = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+        const safeImageRe = /^data:image\/(jpeg|jpg|png|webp|gif|bmp);base64,[A-Za-z0-9+/=]+$/i;
         const isPlainObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
         const dangerousKeys = new Set(['__proto__', 'constructor', 'prototype']);
 

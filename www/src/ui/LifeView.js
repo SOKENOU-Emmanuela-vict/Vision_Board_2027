@@ -98,7 +98,7 @@ export class LifeView {
             return `
         <div class="life-hero-card">
             <div class="life-hero-left" style="padding:0; overflow:hidden;">
-                ${/^(?:\.\/)?assets\/[A-Za-z0-9_\-./]+\.(?:jpe?g|png|webp|gif)$/i.test(String(dailyQuote.img || '').trim()) || /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(String(dailyQuote.img || '').trim()) ? `<img src="${escapeHtml(dailyQuote.img)}" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">` : ''}
+                ${/^(?:\.\/)?assets\/[A-Za-z0-9_\-./]+\.(?:jpe?g|png|webp|gif|bmp)$/i.test(String(dailyQuote.img || '').trim()) || /^data:image\/(jpeg|jpg|png|webp|gif|bmp);base64,[A-Za-z0-9+/=]+$/i.test(String(dailyQuote.img || '').trim()) ? `<img src="${escapeHtml(dailyQuote.img)}" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">` : ''}
             </div>
             <div class="life-hero-right">
                 <div id="btn-profile" class="bureau-profile-btn" role="button" tabindex="0" title="Mon profil">

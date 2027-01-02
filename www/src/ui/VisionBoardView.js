@@ -87,12 +87,9 @@ export class VisionBoardView {
     }
 
     _getAggregatedWeeks(data) {
-        const anyDomainChecked = DOMAINS.some(d => this._domainDaysCount(data, d.key) > 0);
-        if (!anyDomainChecked && Array.isArray(data.weeks52) && data.weeks52.some(w => Array.isArray(w) && w.some(Boolean))) {
-            return data.weeks52;
-        }
         return Array.from({ length: 52 }, (_, wi) =>
             Array.from({ length: 7 }, (_, di) =>
+                Boolean(data.weeks52?.[wi]?.[di]) ||
                 DOMAINS.some(d => Boolean(data.weeksByDomain?.[d.key]?.[wi]?.[di]))
             )
         );
@@ -102,10 +99,15 @@ export class VisionBoardView {
         const goals = data.goals.filter(g => g.domain === domainKey);
         const daysDone = this._domainDaysCount(data, domainKey);
         const hasGoals = goals.length > 0;
+        const allGoalsDone = hasGoals && goals.every(g => g.done);
         const goalRatio = hasGoals ? goals.filter(g => g.done).length / goals.length : 0;
         const dayRatio = Math.min(1, daysDone / 364);
-        if (hasGoals) return Math.round((goalRatio * 0.7 + dayRatio * 0.3) * 100);
-        if (daysDone > 0) return Math.max(1, Math.round(dayRatio * 100));
+        if (hasGoals) {
+            if (allGoalsDone && daysDone >= 364) return 100;
+            return Math.min(99, Math.round((goalRatio * 0.7 + dayRatio * 0.3) * 100));
+        }
+        if (daysDone >= 364) return 100;
+        if (daysDone > 0) return Math.min(99, Math.max(1, Math.round(dayRatio * 100)));
         return 0;
     }
 
@@ -405,9 +407,9 @@ export class VisionBoardView {
             const domain = this.container.querySelector('#vb-photo-domain')?.value || 'Joie';
             let img = '';
             if (file) {
-                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp'];
                 if (!allowedTypes.includes(String(file.type || '').toLowerCase())) {
-                    alert("Format d'image non autorisé. Utilise JPEG, PNG, WebP ou GIF.");
+                    alert("Format d'image non autorisé. Utilise JPEG, PNG, WebP, GIF ou BMP.");
                     return;
                 }
                 const rawUrl = await new Promise((resolve) => {
