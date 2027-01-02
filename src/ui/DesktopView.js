@@ -591,7 +591,7 @@ export class DesktopView {
                 try {
                     const exportData = await this.app.exportAllData();
                     const jsonStr = JSON.stringify(exportData, null, 2);
-                    const fileName = `backup_learning_os_${new Date().toISOString().slice(0, 10)}.json`;
+                    const fileName = `backup_vision_board_2027_${new Date().toISOString().slice(0, 10)}.json`;
                     if (typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function') {
                         try {
                             const handle = await window.showSaveFilePicker({
@@ -667,13 +667,22 @@ export class DesktopView {
                 const photoInput = this.container.querySelector('#prof-input-photo');
                 const file = photoInput && photoInput.files && photoInput.files[0];
                 if (file) {
+                    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+                    if (!allowedTypes.includes(String(file.type || '').toLowerCase())) {
+                        alert("Format d'image non autorisé. Utilise JPEG, PNG, WebP ou GIF.");
+                        return;
+                    }
                     const dataUrl = await new Promise((resolve) => {
                         const reader = new FileReader();
                         reader.onload = () => resolve(reader.result || '');
                         reader.onerror = () => resolve('');
                         reader.readAsDataURL(file);
                     });
-                    if (dataUrl) fields.avatarPhoto = dataUrl;
+                    if (!dataUrl || !/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(String(dataUrl).trim())) {
+                        alert("Image invalide ou format non autorisé.");
+                        return;
+                    }
+                    fields.avatarPhoto = String(dataUrl).trim();
                 }
                 await saveProfileFields(fields);
             });

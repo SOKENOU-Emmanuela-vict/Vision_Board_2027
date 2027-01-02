@@ -388,9 +388,21 @@ export class FocusView {
             proofFileInput.addEventListener('change', (e) => {
                 const file = e.target.files && e.target.files[0];
                 if (file) {
+                    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+                    if (!allowedTypes.includes(String(file.type || '').toLowerCase())) {
+                        alert("Format d'image non autorisé. Utilise JPEG, PNG, WebP ou GIF.");
+                        if (proofFileInput) proofFileInput.value = '';
+                        return;
+                    }
                     const reader = new FileReader();
                     reader.onload = (event) => {
-                        this.currentProofImage = event.target.result;
+                        const rawUrl = String(event.target?.result || '').trim();
+                        if (!/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(rawUrl)) {
+                            alert("Image invalide ou format non autorisé.");
+                            if (proofFileInput) proofFileInput.value = '';
+                            return;
+                        }
+                        this.currentProofImage = rawUrl;
                         if (proofThumb && proofPreview) {
                             proofThumb.src = this.currentProofImage;
                             proofPreview.hidden = false;

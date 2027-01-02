@@ -44,6 +44,34 @@ export function sanitizeUrl(url, fallback = '#') {
 }
 
 /**
+ * Valide strictement une image raster encodée en base64 (data URL).
+ * Autorise uniquement JPEG, PNG, WebP et GIF.
+ * Refuse SVG, JavaScript, HTML, data: non-base64 et URLs externes.
+ * @param {string} src
+ * @returns {boolean}
+ */
+export function isSafeRasterImageUrl(src) {
+    if (typeof src !== 'string') return false;
+    const trimmed = src.trim();
+    if (trimmed === '') return false;
+    return /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed);
+}
+
+/**
+ * Valide une image locale de l'application (ex: assets/manga_quote_daily.jpg)
+ * ou une image raster base64 sûre.
+ * @param {string} src
+ * @returns {boolean}
+ */
+export function isSafeLocalOrRasterImageUrl(src) {
+    if (typeof src !== 'string') return false;
+    const trimmed = src.trim();
+    if (trimmed === '') return false;
+    if (isSafeRasterImageUrl(trimmed)) return true;
+    return /^(?:\.\/)?assets\/[A-Za-z0-9_\-./]+\.(?:jpe?g|png|webp|gif)$/i.test(trimmed) && !trimmed.includes('..');
+}
+
+/**
  * Valide une source d'image (URL http(s), chemin relatif, ou data:image valide).
  * @param {string} src - Source brute de l'image.
  * @returns {string} Source sûre ou placeholder vide.
@@ -52,8 +80,8 @@ export function sanitizeImageSrc(src) {
     if (!src || typeof src !== 'string') return '';
     const trimmed = src.trim();
 
-    // Data URLs d'images autorisées
-    if (/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    // Data URLs d'images raster autorisées (SVG exclu)
+    if (isSafeRasterImageUrl(trimmed)) {
         return trimmed;
     }
 

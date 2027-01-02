@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Dossier d'Architecture & Concept — Vision Board 2027</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #2a181e; background: #ffffff; line-height: 1.55; font-size: 11pt; }
+  h1 { color: #6b1d35; font-size: 22pt; margin: 0 0 4px 0; border-bottom: 2px solid #6b1d35; padding-bottom: 8px; }
+  h2 { color: #6b1d35; font-size: 14pt; margin: 22px 0 8px 0; border-left: 4px solid #6b1d35; padding-left: 10px; }
+  h3 { color: #2a181e; font-size: 11.5pt; margin: 14px 0 4px 0; }
+  .meta { color: #6e545c; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 9.5pt; margin-bottom: 18px; }
+  .box { background: #faf6f2; border: 1px solid #e5d8d0; border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 9.5pt; }
+  th, td { border: 1px solid #e5d8d0; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f2e4e8; color: #6b1d35; font-weight: 700; }
+  code { font-family: Consolas, monospace; font-size: 9.2pt; background: #f3ece6; padding: 1px 4px; border-radius: 3px; color: #521528; }
+  ul { margin: 6px 0 10px 20px; }
+  li { margin-bottom: 4px; }
+  .footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #e5d8d0; font-size: 8.5pt; color: #6e545c; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+</style>
+</head>
+<body>
+
+<h1>Dossier d'Architecture & Concept — Vision Board 2027</h1>
+<div class="meta">
+  Dépôt : <strong>SOKENOU-Emmanuela-vict/Vision_Board_2027</strong> &nbsp;|&nbsp;
+  Commit : <strong>df1e431</strong> &nbsp;|&nbsp;
+  Date : <strong>1er janvier 2027</strong> &nbsp;|&nbsp;
+  Document destiné au contrôle qualité technique et fonctionnel
+</div>
+
+<h2>1. Concept, origine et séparation stricte</h2>
+<p>
+  <strong>Vision Board 2027</strong> est une application autonome de planification annuelle et de visualisation d'objectifs conçue pour une cliente non-informaticienne.
+  Elle réutilise l'architecture technique robuste de <em>Learning OS</em> tout en étant <strong>entièrement séparée</strong> du projet personnel <code>Coach_procrastination</code> :
+</p>
+<ul>
+  <li><strong>Dépôt dédié</strong> : aucune donnée personnelle, aucun historique Git, aucune clé API ni fichier <code>.env</code> / <code>api_key.txt</code> hérité.</li>
+  <li><strong>Zéro données pré-remplies</strong> : les moteurs (<code>LanguageEngine</code>, <code>AcademicEngine</code>, <code>ProjectEngine</code>, <code>ProgramEngine</code>) démarrent à vide (<code>[]</code>) afin que la cliente saisisse ses propres objectifs, cours, langues, livres et projets.</li>
+  <li><strong>Zéro Coach IA / jargon technique</strong> : l'onglet <code>Coach</code> est retiré du menu principal, et aucun terme technique (<code>JSON</code>, <code>IndexedDB</code>) n'est exposé dans l'interface de sauvegarde.</li>
+  <li><strong>Inspiration visuelle</strong> : issue des deux vidéos de référence fournies par la cliente — palette claire <em>crème &amp; bordeaux</em> (vidéo 1) et mode sombre <em>prune doux &amp; lilas</em> (vidéo 2).</li>
+</ul>
+
+<h2>2. Architecture technique (Local-First &amp; Multi-plateforme)</h2>
+<table>
+  <tr><th>Couche</th><th>Technologie</th><th>Rôle</th></tr>
+  <tr><td>Interface (UI)</td><td>HTML5, CSS3 (variables par univers), JavaScript ES Modules vanilla</td><td>Aucune étape de build obligatoire (Webpack/Vite). Chargement rapide et lisible.</td></tr>
+  <tr><td>Routage</td><td><code>src/core/Router.js</code></td><td>Gère les 6 vues principales : <code>desktop</code>, <code>vision</code>, <code>planning</code>, <code>academic</code>, <code>languages</code>, <code>life</code>.</td></tr>
+  <tr><td>Persistance</td><td>IndexedDB (<code>src/services/IndexedDBProvider.js</code>)</td><td>Stockage 100 % local sur l'appareil (PC ou téléphone), export/import de sauvegarde possible.</td></tr>
+  <tr><td>Hors-ligne (PWA)</td><td><code>sw.js</code> + <code>manifest.webmanifest</code></td><td>Précache des ressources locales (<code>vendor/</code> inclus, zéro CDN requis).</td></tr>
+  <tr><td>Lancement PC</td><td><code>Lancer Vision Board 2027.bat</code> + <code>server.js</code></td><td>Double-clic unique sans VS Code ni terminal pour l'utilisatrice finale.</td></tr>
+  <tr><td>Application Android</td><td>Capacitor 8 + GitHub Actions (<code>build-apk.yml</code>)</td><td>Compilation cloud automatique sur Node 22 / Java 21 → artefact <code>Vision-Board-2027-APK</code>.</td></tr>
+</table>
+
+<h2>3. Conception du Vision Board 2027 (Roue ↔ Objectifs ↔ 52 semaines)</h2>
+<div class="box">
+  <strong>Principe central (<code>src/ui/VisionBoardView.js</code>)</strong> : relier la vision globale de l'année à la régularité quotidienne sans lecture complexe.
+</div>
+<ul>
+  <li><strong>Les 6 domaines de vie</strong> : <em>Corps, Esprit, Amour, Travail, Argent, Joie</em>.</li>
+  <li><strong>Roue SVG interactive</strong> :
+    <ul>
+      <li>Cliquer sur une part filtre immédiatement les <strong>photos</strong>, les <strong>objectifs</strong> et la <strong>grille des 52 semaines</strong> sur ce domaine.</li>
+      <li>Le <strong>Mot de l'année 2027</strong> apparaît au centre ; cliquer au centre (ou sur <code>Tout afficher</code>) réinitialise le filtre.</li>
+      <li>L'<strong>opacité</strong> de chaque part augmente proportionnellement au pourcentage d'avancement (<code>0.22 + (pct / 100) × 0.78</code>).</li>
+      <li><strong>Deux arcs de cercle concentriques</strong> (extérieur et intérieur) s'allongent de <code>0 %</code> à <code>100 %</code> autour de chaque domaine. À <code>100 %</code> sur les 6 domaines, les 6 arcs se touchent bout à bout pour fermer le cercle complet.</li>
+      <li>Un <strong>récapitulatif</strong> sous la roue indique <code>X / 6 domaines complets</code> et liste ceux restant à valider.</li>
+    </ul>
+  </li>
+  <li><strong>Formule de calcul unifiée (<code>_domainProgress</code>)</strong> :
+    <ul>
+      <li>Si le domaine contient des <strong>objectifs ET des jours cochés</strong> : <code>score = 70 % × (objectifs atteints / total objectifs) + 30 % × min(1, jours cochés / 364)</code>.</li>
+      <li>Si le domaine contient <strong>seulement des objectifs</strong> : <code>100 % × (objectifs atteints / total objectifs)</code>.</li>
+      <li>Si le domaine contient <strong>seulement des jours cochés</strong> : <code>max(1 %, round(min(1, jours cochés / 364) × 100))</code>.</li>
+      <li>Sinon : <code>0 %</code>.</li>
+    </ul>
+  </li>
+  <li><strong>Grille des 52 semaines &amp; 364 jours (<code>weeksByDomain</code>)</strong> :
+    <ul>
+      <li>Chaque domaine possède sa propre matrice <code>52 semaines × 7 jours (Lun → Dim)</code>.</li>
+      <li>Cliquer sur une semaine ouvre un panneau avec les <strong>7 boutons de jours</strong> cochables.</li>
+      <li>L'opacité de la case de la semaine reflète le nombre de jours complétés (<code>0/7</code> → vide, <code>1–6/7</code> → progressif, <code>7/7</code> → pleine).</li>
+      <li>Cocher un jour dans un domaine <strong>met immédiatement à jour</strong> la roue, l'opacité de la part et les arcs de progression.</li>
+      <li>En vue <code>Tout</code>, la grille affiche le suivi global de l'année (<code>weeks52</code>).</li>
+    </ul>
+  </li>
+  <li><strong>Grille de photos d'inspiration</strong> :
+    <ul>
+      <li>Import de fichier image local via <code>FileReader</code> (stocké en Data URL dans IndexedDB).</li>
+      <li>Le champ <strong>Titre est optionnel</strong> : s'il est laissé vide, le nom du fichier (sans extension) est utilisé automatiquement.</li>
+      <li>Suppression en un clic (<code>✕</code>), filtrée selon le domaine actif.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>4. Modèle de données (<code>vision_board_2027</code> dans IndexedDB)</h2>
+<pre style="background:#f3ece6; border:1px solid #e5d8d0; border-radius:6px; padding:10px; font-family:Consolas,monospace; font-size:8.8pt; overflow:hidden;">{
+  "wordOfYear": "string",
+  "affirmation": "string",
+  "photos": [{ "title": "string", "domain": "Corps|Esprit|Amour|Travail|Argent|Joie", "img": "data:image/..." }],
+  "goals":  [{ "title": "string", "domain": "string", "date": "YYYY-MM-DD", "done": false }],
+  "weeks52": [[false, false, false, false, false, false, false]],       // 52 × 7 (vue Tout)
+  "weeksByDomain": { "Corps": [[...]], "Esprit": [[...]], ... }         // 6 × 52 × 7
+}</pre>
+
+<h2>5. Design System &amp; Cohérence visuelle</h2>
+<table>
+  <tr><th>Variable CSS</th><th>Mode clair (défaut)</th><th>Mode sombre (prune)</th></tr>
+  <tr><td><code>--bg-page</code></td><td><code>#faf6f2</code> (crème doux)</td><td><code>#1b1224</code> (prune profond)</td></tr>
+  <tr><td><code>--bg-surface</code></td><td><code>#ffffff</code> (blanc pur)</td><td><code>#251931</code> (prune carte)</td></tr>
+  <tr><td><code>--accent-primary</code></td><td><code>#6b1d35</code> (bordeaux)</td><td><code>#b794f4</code> (lilas doux)</td></tr>
+  <tr><td><code>--text-primary</code></td><td><code>#2a181e</code></td><td><code>#f5effa</code></td></tr>
+  <tr><td><code>--border-subtle</code></td><td><code>#e5d8d0</code></td><td><code>#3d2c4f</code></td></tr>
+  <tr><td>Polices</td><td>Titres : <code>Georgia, serif</code> · Texte : sans-serif système</td><td>Idem</td></tr>
+</table>
+<p>La palette claire crème &amp; bordeaux est unifiée sur <code>univers-bureau.css</code>, <code>univers-planning.css</code>, <code>univers-ecole.css</code>, <code>univers-langues.css</code>, <code>univers-vie.css</code> et <code>companion.css</code> (bouton flottant <em>Aujourd'hui</em>).</p>
+
+<h2>6. Inventaire des écrans de l'application</h2>
+<table>
+  <tr><th>Onglet</th><th>Rôle principal</th><th>État au 1er lancement</th></tr>
+  <tr><td><strong>Bureau</strong></td><td>Profil éditable (nom, personnalité pro, classe, photo), résumé académique, raccourcis (<em>Learn Anything, YouTube, Chrome, Spotify</em>), sauvegarde simple</td><td>Vierge (aucun programme <code>111h</code>)</td></tr>
+  <tr><td><strong>Vision Board</strong></td><td>Roue 2027 à arcs progressifs, Mot de l'année, Affirmation, Grille de photos, Objectifs 2027, 52 semaines × 7 jours par domaine, bascule Clair/Sombre</td><td>Vierge</td></tr>
+  <tr><td><strong>Planning</strong></td><td>Vues Semaine / Mois, création/édition/suppression d'événements, import emploi du temps</td><td>Vierge</td></tr>
+  <tr><td><strong>École</strong></td><td><em>Mes cours</em>, <em>Projets &amp; Stages</em>, <em>Certifications &amp; Formations</em>, gestion des documents de cours</td><td>Vierge (plus d'Arduino 3D / certifs)</td></tr>
+  <tr><td><strong>Langues</strong></td><td>Suivi des langues choisies, objectifs, ressources et routines</td><td>Vierge (plus d'Anglais imposé)</td></tr>
+  <tr><td><strong>Vie</strong></td><td>Habitudes, bien-être, objectifs, lectures, <em>Bibliothèque de Culture Intellectuelle</em> (28 sites de découverte conservés)</td><td>Habitudes/livres vides</td></tr>
+</table>
+
+<h2>7. Checklist de contrôle pour le contrôleur</h2>
+<ul>
+  <li>☐ Vérifier que <code>git status</code> est propre et qu'aucun fichier <code>.learning_os_state.json</code> ou <code>api_key.txt</code> n'est suivi dans Git.</li>
+  <li>☐ Vérifier dans le navigateur que tous les onglets s'ouvrent avec <code>0</code> erreur console.</li>
+  <li>☐ Dans <strong>Vision Board</strong> : sélectionner un domaine (ex. <code>Corps</code>), cocher des jours dans une semaine, vérifier que le pourcentage, l'opacité et les arcs de <code>Corps</code> augmentent immédiatement sur la roue et persistent après <code>F5</code>.</li>
+  <li>☐ Ajouter une photo sans saisir de titre et vérifier qu'elle s'affiche avec le nom du fichier.</li>
+  <li>☐ Basculer Clair ↔ Sombre et vérifier la lisibilité sur mobile (<code>390 px</code>) et PC (<code>1280 px+</code>).</li>
+  <li>☐ Vérifier que le build GitHub Actions (<code>build-apk.yml</code>) passe au vert et que <code>app-debug.apk</code> s'installe et fonctionne hors-ligne sur Android.</li>
+  <li>☐ Points mineurs connus (non bloquants) : nom interne de l'export (<code>backup_learning_os_YYYY-MM-DD.json</code> dans <code>DesktopView.js:594</code>) et libellé conditionnel <code>Ouvrir l'atelier interactif Arduino 3D (IoT)</code> (<code>AcademicView.js:280</code>, visible uniquement si un projet a une URL de ressource).</li>
+</ul>
+
+<div class="footer">
+  Document généré pour contrôle qualité technique &amp; fonctionnel — Vision Board 2027 (<code>SOKENOU-Emmanuela-vict/Vision_Board_2027</code>, commit <code>df1e431</code>).
+</div>
+</body>
+</html>

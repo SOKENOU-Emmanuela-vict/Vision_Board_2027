@@ -277,7 +277,7 @@ export class AcademicView {
                         ${p.resourceUrl && sanitizeUrl(p.resourceUrl) ? `
                             <div style="margin:0.5rem 0 0.75rem 0;">
                                 <a href="${escapeHtml(sanitizeUrl(p.resourceUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:0.4rem; text-decoration:none;">
-                                    <i class="bi bi-cpu"></i> Ouvrir l'atelier interactif Arduino 3D (IoT)
+                                    <i class="bi bi-box-arrow-up-right"></i> Ouvrir la ressource du projet
                                 </a>
                             </div>
                         ` : ''}

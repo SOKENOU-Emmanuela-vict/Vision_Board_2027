@@ -1,4 +1,7 @@
 import { escapeHtml } from '../utils/html.js';
+import { isSafeRasterImageUrl } from '../utils/security.js';
+
+export { isSafeRasterImageUrl };
 
 const DOMAINS = [
     { key: 'Corps', color: '#8b3a4f' },
@@ -50,10 +53,20 @@ export class VisionBoardView {
                 }
             }
             return {
-                wordOfYear: raw.wordOfYear || '',
-                affirmation: raw.affirmation || '',
-                photos: Array.isArray(raw.photos) ? raw.photos : [],
-                goals: Array.isArray(raw.goals) ? raw.goals : [],
+                wordOfYear: typeof raw.wordOfYear === 'string' ? raw.wordOfYear : '',
+                affirmation: typeof raw.affirmation === 'string' ? raw.affirmation : '',
+                photos: Array.isArray(raw.photos)
+                    ? raw.photos
+                        .filter(p => p && typeof p === 'object' && !Array.isArray(p))
+                        .map(p => ({
+                            title: typeof p.title === 'string' ? p.title : 'Inspiration 2027',
+                            domain: typeof p.domain === 'string' ? p.domain : 'Joie',
+                            img: isSafeRasterImageUrl(p.img) ? p.img.trim() : ''
+                        }))
+                    : [],
+                goals: Array.isArray(raw.goals)
+                    ? raw.goals.filter(g => g && typeof g === 'object' && !Array.isArray(g))
+                    : [],
                 weeks52: normWeeks(raw.weeks52),
                 weeksByDomain
             };
@@ -73,14 +86,25 @@ export class VisionBoardView {
         return weeks.reduce((acc, w) => acc + (Array.isArray(w) ? w.filter(Boolean).length : 0), 0);
     }
 
+    _getAggregatedWeeks(data) {
+        const anyDomainChecked = DOMAINS.some(d => this._domainDaysCount(data, d.key) > 0);
+        if (!anyDomainChecked && Array.isArray(data.weeks52) && data.weeks52.some(w => Array.isArray(w) && w.some(Boolean))) {
+            return data.weeks52;
+        }
+        return Array.from({ length: 52 }, (_, wi) =>
+            Array.from({ length: 7 }, (_, di) =>
+                DOMAINS.some(d => Boolean(data.weeksByDomain?.[d.key]?.[wi]?.[di]))
+            )
+        );
+    }
+
     _domainProgress(data, domainKey) {
         const goals = data.goals.filter(g => g.domain === domainKey);
         const daysDone = this._domainDaysCount(data, domainKey);
         const hasGoals = goals.length > 0;
         const goalRatio = hasGoals ? goals.filter(g => g.done).length / goals.length : 0;
         const dayRatio = Math.min(1, daysDone / 364);
-        if (hasGoals && daysDone > 0) return Math.round((goalRatio * 0.7 + dayRatio * 0.3) * 100);
-        if (hasGoals) return Math.round(goalRatio * 100);
+        if (hasGoals) return Math.round((goalRatio * 0.7 + dayRatio * 0.3) * 100);
         if (daysDone > 0) return Math.max(1, Math.round(dayRatio * 100));
         return 0;
     }
@@ -157,8 +181,8 @@ export class VisionBoardView {
         const filteredPhotos = data.photos.filter(p => this.selectedDomain === 'Tout' || p.domain === this.selectedDomain);
         const filteredGoals = data.goals.filter(g => this.selectedDomain === 'Tout' || g.domain === this.selectedDomain);
         const activeWeeks = this.selectedDomain === 'Tout'
-            ? data.weeks52
-            : (data.weeksByDomain[this.selectedDomain] || data.weeks52);
+            ? this._getAggregatedWeeks(data)
+            : (data.weeksByDomain[this.selectedDomain] || this._getAggregatedWeeks(data));
         const totalDaysDone = activeWeeks.reduce((acc, w) => acc + w.filter(Boolean).length, 0);
         const completeWeeks = activeWeeks.filter(w => w.every(Boolean)).length;
         const completeDomains = DOMAINS.filter(d => this._domainProgress(data, d.key) === 100);
@@ -250,7 +274,7 @@ export class VisionBoardView {
                         const idx = data.photos.indexOf(p);
                         return `
                         <div style="border:1px solid ${border}; border-radius:10px; overflow:hidden; background:${bgAlt};">
-                            ${p.img ? `<img src="${p.img}" alt="${escapeHtml(p.title)}" style="width:100%; height:150px; object-fit:cover; display:block;">` : ''}
+                            ${p.img && isSafeRasterImageUrl(p.img) ? `<img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.title)}" style="width:100%; height:150px; object-fit:cover; display:block;">` : ''}
                             <div style="padding:10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
                                 <div style="min-width:0;">
                                     <div style="font-weight:600; font-size:0.88rem; color:${textMain}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.title)}</div>
@@ -298,8 +322,8 @@ export class VisionBoardView {
         <!-- HEATMAP 52 SEMAINES AVEC JOURS -->
         <section style="background:${bgCard}; border:1px solid ${border}; border-radius:12px; padding:18px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                <h2 style="font-family:Georgia, serif; margin:0; font-size:1.2rem; color:${textMain};">Tes 52 semaines${this.selectedDomain !== 'Tout' ? ` — ${escapeHtml(this.selectedDomain)}` : ''} (clique pour ouvrir les 7 jours)</h2>
-                <span style="font-size:0.85rem; color:${accent}; font-weight:700;">${completeWeeks}/52 semaines · ${totalDaysDone}/364 jours</span>
+                <h2 style="font-family:Georgia, serif; margin:0; font-size:1.2rem; color:${textMain};">Suivi sur 52 semaines${this.selectedDomain !== 'Tout' ? ` — ${escapeHtml(this.selectedDomain)}` : ' — Vue agrégée'}</h2>
+                <span style="font-size:0.85rem; color:${accent}; font-weight:700;">${completeWeeks}/52 semaines complètes · ${totalDaysDone}/364 jours de suivi</span>
             </div>
             <div style="display:grid; grid-template-columns:repeat(13, 1fr); gap:5px;">
                 ${activeWeeks.map((days, i) => {
@@ -318,9 +342,11 @@ export class VisionBoardView {
                     <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px;">
                         ${DAY_LABELS.map((lbl, di) => {
                             const checked = activeWeeks[this.selectedWeek][di];
-                            return `<button type="button" class="vb-day-btn" data-day="${di}" style="padding:8px 4px; border-radius:8px; cursor:pointer; font-size:0.8rem; font-weight:600; border:1px solid ${checked ? accent : border}; background:${checked ? accent : bgCard}; color:${checked ? accentText : textMain};">${lbl}</button>`;
+                            const disabled = this.selectedDomain === 'Tout';
+                            return `<button type="button" class="vb-day-btn" data-day="${di}" ${disabled ? 'disabled title="Sélectionne un domaine dans la roue pour cocher ce jour."' : ''} style="padding:8px 4px; border-radius:8px; cursor:${disabled ? 'not-allowed' : 'pointer'}; opacity:${disabled ? '0.75' : '1'}; font-size:0.8rem; font-weight:600; border:1px solid ${checked ? accent : border}; background:${checked ? accent : bgCard}; color:${checked ? accentText : textMain};">${lbl}</button>`;
                         }).join('')}
                     </div>
+                    ${this.selectedDomain === 'Tout' ? `<p style="margin:8px 0 0; font-size:0.78rem; color:${textMuted};">Vue agrégée des 6 domaines (lecture seule). Clique sur un domaine dans la roue pour cocher tes jours.</p>` : ''}
                 </div>
             ` : ''}
         </section>
@@ -379,12 +405,22 @@ export class VisionBoardView {
             const domain = this.container.querySelector('#vb-photo-domain')?.value || 'Joie';
             let img = '';
             if (file) {
-                img = await new Promise((resolve) => {
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+                if (!allowedTypes.includes(String(file.type || '').toLowerCase())) {
+                    alert("Format d'image non autorisé. Utilise JPEG, PNG, WebP ou GIF.");
+                    return;
+                }
+                const rawUrl = await new Promise((resolve) => {
                     const r = new FileReader();
                     r.onload = () => resolve(r.result || '');
                     r.onerror = () => resolve('');
                     r.readAsDataURL(file);
                 });
+                if (!isSafeRasterImageUrl(rawUrl)) {
+                    alert("Image invalide ou format non autorisé.");
+                    return;
+                }
+                img = rawUrl.trim();
             }
             if (title || img) {
                 data.photos.push({ title: title || 'Inspiration 2027', domain, img });
@@ -443,17 +479,13 @@ export class VisionBoardView {
         this.container.querySelectorAll('.vb-day-btn').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const di = Number(btn.getAttribute('data-day'));
-                if (this.selectedWeek !== null) {
-                    if (this.selectedDomain === 'Tout') {
-                        data.weeks52[this.selectedWeek][di] = !data.weeks52[this.selectedWeek][di];
-                    } else {
-                        const target = data.weeksByDomain[this.selectedDomain];
-                        if (target && target[this.selectedWeek]) {
-                            target[this.selectedWeek][di] = !target[this.selectedWeek][di];
-                        }
+                if (this.selectedWeek !== null && this.selectedDomain !== 'Tout') {
+                    const target = data.weeksByDomain[this.selectedDomain];
+                    if (target && target[this.selectedWeek]) {
+                        target[this.selectedWeek][di] = !target[this.selectedWeek][di];
+                        await this._saveData(data);
+                        this.render();
                     }
-                    await this._saveData(data);
-                    this.render();
                 }
             });
         });

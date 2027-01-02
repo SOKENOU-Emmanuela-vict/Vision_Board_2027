@@ -34,7 +34,7 @@ import { Event } from '../models/Event.js';
 import { EventModal } from '../ui/EventModal.js';
 import { QuickCompanion } from '../ui/QuickCompanion.js';
 import { CloudAccountModal } from '../ui/CloudAccountModal.js';
-import { deepSanitizeObject } from '../utils/security.js';
+import { deepSanitizeObject, isSafeRasterImageUrl } from '../utils/security.js';
 
 // Disponibilités par défaut tant qu'aucune n'a été saisie (seulement après un premier import d'emploi du temps)
 export const DEFAULT_STUDY_WINDOW = { startTime: '08:00', endTime: '21:00' };
@@ -2958,26 +2958,244 @@ export class App {
     }
 
     /**
-     * Restaure une sauvegarde après validation minimale (objet JSON, clés simples, au moins une donnée connue).
-     * Lève Error('format') si le fichier n'est pas une sauvegarde de l'app. Retourne le nombre de clés écrites.
+     * Valide strictement la structure d'une sauvegarde avant toute écriture (A1, A12).
+     * Lève une Error explicite en français si une anomalie est détectée.
+     */
+    _validateBackupData(importedData) {
+        if (!importedData || typeof importedData !== 'object' || Array.isArray(importedData)) {
+            throw new Error('Sauvegarde invalide : le contenu doit être un objet JSON.');
+        }
+
+        const safeImageRe = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+        const isPlainObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+        const dangerousKeys = new Set(['__proto__', 'constructor', 'prototype']);
+
+        const keys = Object.keys(importedData).filter(k => k !== '_meta');
+        if (keys.some(k => dangerousKeys.has(k))) {
+            throw new Error('Sauvegarde refusée : clé interdite détectée.');
+        }
+
+        const knownKeys = [
+            'vision_board_2027',
+            'study_history', 'user_profile', 'daily_checkins', 'events', 'availabilities',
+            'academic_schedule', 'acad_years', 'acad_semesters', 'acad_subjects', 'acad_assessments', 'acad_grades',
+            'acad_certifications', 'projects', 'user_habits', 'user_skills', 'user_languages', 'books',
+            'chat_history', 'weekly_reviews', 'weekly_counters', 'last_coach_reminder',
+            'pending_checkin_conv', 'pending_lang_conv', 'coach_nudges',
+            'app_presence_logs', 'daily_snapshots', 'daily_journals',
+            'goals', 'personal_tasks', 'timetable_imports', 'user_events',
+            'course_progress', 'quick_checked_events',
+            'bootcamp_offset', 'bootcamp_program', 'bootcamp_program_version', 'bootcamp_start_date',
+            'knowledge_documents', 'knowledge_chunks',
+            LEARNING_PROGRAMS_STORAGE_KEY, CULTURE_STORAGE_KEY
+        ];
+
+        if (keys.length === 0 || keys.some(k => !knownKeys.includes(k))) {
+            throw new Error('Sauvegarde invalide : structure ou clés non reconnues.');
+        }
+
+        // Validation stricte de vision_board_2027 (A1 + A12)
+        if (Object.prototype.hasOwnProperty.call(importedData, 'vision_board_2027')) {
+            const vb = importedData.vision_board_2027;
+            if (!isPlainObj(vb)) {
+                throw new Error('Sauvegarde invalide : vision_board_2027 doit être un objet.');
+            }
+            if (vb.wordOfYear !== undefined && typeof vb.wordOfYear !== 'string') {
+                throw new Error('Sauvegarde invalide : wordOfYear doit être un texte.');
+            }
+            if (vb.affirmation !== undefined && typeof vb.affirmation !== 'string') {
+                throw new Error('Sauvegarde invalide : affirmation doit être un texte.');
+            }
+            if (vb.photos !== undefined) {
+                if (!Array.isArray(vb.photos)) {
+                    throw new Error('Sauvegarde invalide : photos doit être un tableau.');
+                }
+                for (let i = 0; i < vb.photos.length; i++) {
+                    const p = vb.photos[i];
+                    if (!isPlainObj(p)) {
+                        throw new Error(`Sauvegarde invalide : photos[${i}] doit être un objet non nul.`);
+                    }
+                    if (p.title !== undefined && typeof p.title !== 'string') {
+                        throw new Error(`Sauvegarde invalide : photos[${i}].title doit être un texte.`);
+                    }
+                    if (p.domain !== undefined && typeof p.domain !== 'string') {
+                        throw new Error(`Sauvegarde invalide : photos[${i}].domain doit être un texte.`);
+                    }
+                    if (p.img !== undefined && p.img !== '') {
+                        if (typeof p.img !== 'string' || !safeImageRe.test(p.img.trim())) {
+                            throw new Error(`Sauvegarde refusée : format d'image non autorisé ou dangereux dans photos[${i}].`);
+                        }
+                    }
+                }
+            }
+            if (vb.goals !== undefined) {
+                if (!Array.isArray(vb.goals)) {
+                    throw new Error('Sauvegarde invalide : goals doit être un tableau.');
+                }
+                for (let i = 0; i < vb.goals.length; i++) {
+                    const g = vb.goals[i];
+                    if (!isPlainObj(g)) {
+                        throw new Error(`Sauvegarde invalide : goals[${i}] doit être un objet non nul.`);
+                    }
+                    if (typeof g.title !== 'string' || typeof g.domain !== 'string') {
+                        throw new Error(`Sauvegarde invalide : goals[${i}] doit contenir title et domain (textes).`);
+                    }
+                }
+            }
+            const validateWeeks = (arr, label) => {
+                if (!Array.isArray(arr) || arr.length !== 52) {
+                    throw new Error(`Sauvegarde invalide : ${label} doit contenir exactement 52 semaines.`);
+                }
+                for (let w = 0; w < arr.length; w++) {
+                    const item = arr[w];
+                    if (typeof item === 'boolean') continue;
+                    if (!Array.isArray(item) || item.length !== 7 || item.some(d => typeof d !== 'boolean')) {
+                        throw new Error(`Sauvegarde invalide : ${label}[${w}] doit être un booléen ou un tableau de 7 booléens.`);
+                    }
+                }
+            };
+            if (vb.weeks52 !== undefined) validateWeeks(vb.weeks52, 'weeks52');
+            if (vb.weeksByDomain !== undefined) {
+                if (!isPlainObj(vb.weeksByDomain)) {
+                    throw new Error('Sauvegarde invalide : weeksByDomain doit être un objet.');
+                }
+                for (const [dom, arr] of Object.entries(vb.weeksByDomain)) {
+                    if (dangerousKeys.has(dom)) throw new Error('Sauvegarde refusée : domaine interdit.');
+                    validateWeeks(arr, `weeksByDomain.${dom}`);
+                }
+            }
+        }
+
+        // Validation des autres clés connues (compatibilité anciennes sauvegardes valides)
+        const arrayKeys = [
+            'study_history', 'events', 'availabilities', 'academic_schedule', 'acad_years', 'acad_semesters',
+            'acad_subjects', 'acad_assessments', 'acad_grades', 'acad_certifications', 'projects',
+            'user_habits', 'user_skills', 'user_languages', 'books', 'chat_history', 'weekly_reviews', 'weekly_counters',
+            'goals', 'personal_tasks', 'timetable_imports', 'user_events',
+            'knowledge_documents', 'knowledge_chunks',
+            LEARNING_PROGRAMS_STORAGE_KEY, CULTURE_STORAGE_KEY
+        ];
+        for (const ak of arrayKeys) {
+            if (!Object.prototype.hasOwnProperty.call(importedData, ak)) continue;
+            if (!Array.isArray(importedData[ak])) {
+                throw new Error(`Sauvegarde invalide : ${ak} doit être un tableau.`);
+            }
+            for (let i = 0; i < importedData[ak].length; i++) {
+                const item = importedData[ak][i];
+                if (!isPlainObj(item)) {
+                    throw new Error(`Sauvegarde invalide : ${ak}[${i}] doit être un objet non nul.`);
+                }
+                if (ak === 'study_history' && item.proof && isPlainObj(item.proof) && item.proof.image !== undefined && item.proof.image !== null && item.proof.image !== '') {
+                    if (typeof item.proof.image !== 'string' || !isSafeRasterImageUrl(item.proof.image)) {
+                        throw new Error(`Sauvegarde refusée : image non autorisée ou dangereuse dans study_history[${i}].proof.image.`);
+                    }
+                }
+            }
+        }
+        if (Object.prototype.hasOwnProperty.call(importedData, 'daily_checkins')) {
+            if (!isPlainObj(importedData.daily_checkins)) {
+                throw new Error('Sauvegarde invalide : daily_checkins doit être un objet.');
+            }
+            for (const [dk, dv] of Object.entries(importedData.daily_checkins)) {
+                if (dangerousKeys.has(dk)) throw new Error('Sauvegarde refusée : clé interdite dans daily_checkins.');
+                if (!isPlainObj(dv)) {
+                    throw new Error(`Sauvegarde invalide : daily_checkins.${dk} doit être un objet.`);
+                }
+            }
+        }
+        if (Object.prototype.hasOwnProperty.call(importedData, 'last_coach_reminder')) {
+            const rem = importedData.last_coach_reminder;
+            if (!isPlainObj(rem)) {
+                throw new Error('Sauvegarde invalide : last_coach_reminder doit être un objet.');
+            }
+            if (rem.text !== undefined && typeof rem.text !== 'string') {
+                throw new Error('Sauvegarde invalide : last_coach_reminder.text doit être un texte.');
+            }
+        }
+        if (Object.prototype.hasOwnProperty.call(importedData, 'user_profile')) {
+            const prof = importedData.user_profile;
+            if (!isPlainObj(prof)) {
+                throw new Error('Sauvegarde invalide : user_profile doit être un objet.');
+            }
+            if (prof.avatarPhoto !== undefined && prof.avatarPhoto !== null && prof.avatarPhoto !== '') {
+                if (typeof prof.avatarPhoto !== 'string' || !isSafeRasterImageUrl(prof.avatarPhoto)) {
+                    throw new Error('Sauvegarde refusée : format d\'image non autorisé ou dangereux dans user_profile.avatarPhoto.');
+                }
+            }
+        }
+
+        return { keys, knownKeys };
+    }
+
+    /**
+     * Restaure une sauvegarde par REMPLACEMENT COMPLET (A11) après validation stricte (A1, A12).
+     * Crée un snapshot de sécurité en mémoire et signale explicitement tout rollback incomplet.
      */
     async importAllData(importedData) {
-        if (!importedData || typeof importedData !== 'object' || Array.isArray(importedData)) {
-            throw new Error('format');
-        }
-        // Éliminer les clés de métadonnées et toute tentative d'injection de prototype de premier niveau
-        const keys = Object.keys(importedData).filter(k => k !== '_meta' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype');
-        const knownKeys = ['study_history', 'user_profile', 'daily_checkins', 'events', 'availabilities', 'acad_subjects', 'acad_assessments', 'acad_grades', 'chat_history', 'weekly_counters'];
-        if (keys.length === 0 || !keys.some(k => knownKeys.includes(k)) || keys.some(k => !/^[A-Za-z0-9_\-]+$/.test(k))) {
-            throw new Error('format');
-        }
+        const { keys, knownKeys } = this._validateBackupData(importedData);
+
+        const deleteKey = async (k) => {
+            if (typeof this.storage.clearData === 'function') {
+                await this.storage.clearData(k);
+            } else if (typeof this.storage.removeData === 'function') {
+                await this.storage.removeData(k);
+            } else {
+                await this.storage.saveData(k, null);
+            }
+        };
+
+        // 1. Préparer toutes les données nettoyées AVANT toute écriture
+        const sanitizedEntries = {};
         for (const key of keys) {
-            // Nettoyage récursif en profondeur contre la Prototype Pollution
-            const cleanData = deepSanitizeObject(importedData[key]);
-            await this.storage.saveData(key, cleanData);
+            sanitizedEntries[key] = deepSanitizeObject(importedData[key]);
         }
-        // Sauvegarde antérieure au cursus officiel actuel (matières sans année à jour) : on réaligne les
-        // métadonnées officielles des matières (CECT, intitulés, enseignants) sans toucher aux notes ni aux liens.
+
+        // 2. Sauvegarde de sécurité de l'état actuel en mémoire (pour rollback)
+        const existingKeys = typeof this.storage.getAllKeys === 'function'
+            ? await this.storage.getAllKeys()
+            : knownKeys;
+        const safetyBackup = {};
+        for (const k of existingKeys) {
+            const val = await this.storage.loadData(k);
+            if (val !== null && val !== undefined) safetyBackup[k] = val;
+        }
+
+        // 3. Remplacement complet avec rollback explicite en cas d'échec
+        const keysToRemove = existingKeys.filter(k => !keys.includes(k));
+        try {
+            for (const oldKey of keysToRemove) {
+                await deleteKey(oldKey);
+            }
+            for (const key of keys) {
+                await this.storage.saveData(key, sanitizedEntries[key]);
+            }
+        } catch (err) {
+            const rollbackFailures = [];
+            for (const k of keys) {
+                if (!Object.prototype.hasOwnProperty.call(safetyBackup, k)) {
+                    try {
+                        await deleteKey(k);
+                    } catch (rbErr) {
+                        rollbackFailures.push(`${k} (suppression: ${rbErr.message})`);
+                    }
+                }
+            }
+            for (const [k, v] of Object.entries(safetyBackup)) {
+                try {
+                    await this.storage.saveData(k, v);
+                } catch (rbErr) {
+                    rollbackFailures.push(`${k} (restauration: ${rbErr.message})`);
+                }
+            }
+            if (rollbackFailures.length > 0) {
+                throw new Error(
+                    `Échec de l'import (${err.message}) — ROLLBACK INCOMPLET : impossible de restaurer intégralement [${rollbackFailures.join(', ')}].`
+                );
+            }
+            throw new Error(`Échec de l'import : rollback réussi, aucune donnée n'a été modifiée (${err.message}).`);
+        }
+
+        // Migration éventuelle d'une ancienne sauvegarde académique valide
         const importedYear = Array.isArray(importedData.acad_years) ? importedData.acad_years.find(y => y && y.id === CURRICULUM_YEAR.id) : null;
         if (keys.includes('acad_subjects') && !(importedYear && Number(importedYear.seedVersion) >= CURRICULUM_SEED_VERSION)) {
             try {

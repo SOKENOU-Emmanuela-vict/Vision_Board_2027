@@ -98,11 +98,11 @@ export class LifeView {
             return `
         <div class="life-hero-card">
             <div class="life-hero-left" style="padding:0; overflow:hidden;">
-                <img src="${escapeHtml(dailyQuote.img)}" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">
+                ${/^(?:\.\/)?assets\/[A-Za-z0-9_\-./]+\.(?:jpe?g|png|webp|gif)$/i.test(String(dailyQuote.img || '').trim()) || /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(String(dailyQuote.img || '').trim()) ? `<img src="${escapeHtml(dailyQuote.img)}" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">` : ''}
             </div>
             <div class="life-hero-right">
                 <div id="btn-profile" class="bureau-profile-btn" role="button" tabindex="0" title="Mon profil">
-                    ${state.userProfile?.avatarPhoto ? `<img src="${escapeHtml(state.userProfile.avatarPhoto)}" class="bureau-avatar-img" alt="Avatar">` : escapeHtml((state.userProfile?.name || 'É').charAt(0).toUpperCase())}
+                    ${state.userProfile?.avatarPhoto && /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(String(state.userProfile.avatarPhoto).trim()) ? `<img src="${escapeHtml(state.userProfile.avatarPhoto)}" class="bureau-avatar-img" alt="Avatar">` : escapeHtml((state.userProfile?.name || 'É').charAt(0).toUpperCase())}
                 </div>
                 <i class="bi bi-quote life-hero-quote-icon"></i>
                 <p class="life-hero-quote-text">"${escapeHtml(dailyQuote.text)}"</p>
